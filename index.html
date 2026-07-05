@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="NoteGrid" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#EFE9DA" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23FFFFFF'/%3E%3Ccircle cx='50' cy='50' r='44' fill='%23FFFFFF' stroke='%232E5FA3' stroke-width='3'/%3E%3Cline x1='10' y1='38' x2='90' y2='38' stroke='%23232A36' stroke-width='1.3'/%3E%3Cline x1='10' y1='45' x2='90' y2='45' stroke='%23232A36' stroke-width='1.3'/%3E%3Cline x1='10' y1='52' x2='90' y2='52' stroke='%23232A36' stroke-width='1.3'/%3E%3Cline x1='10' y1='59' x2='90' y2='59' stroke='%23232A36' stroke-width='1.3'/%3E%3Cline x1='10' y1='66' x2='90' y2='66' stroke='%23232A36' stroke-width='1.3'/%3E%3Ctext x='50' y='45' text-anchor='middle' font-family='cursive' font-weight='700' font-size='19' fill='%23232A36'%3ENote%3C/text%3E%3Ctext x='50' y='67' text-anchor='middle' font-family='cursive' font-weight='700' font-size='19' fill='%232E5FA3'%3EGrid%3C/text%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23FFFFFF' stroke='%232E5FA3' stroke-width='4'/%3E%3Cline x1='8' y1='38' x2='92' y2='38' stroke='%23232A36' stroke-width='1.6'/%3E%3Cline x1='8' y1='45' x2='92' y2='45' stroke='%23232A36' stroke-width='1.6'/%3E%3Cline x1='8' y1='52' x2='92' y2='52' stroke='%23232A36' stroke-width='1.6'/%3E%3Cline x1='8' y1='59' x2='92' y2='59' stroke='%23232A36' stroke-width='1.6'/%3E%3Cline x1='8' y1='66' x2='92' y2='66' stroke='%23232A36' stroke-width='1.6'/%3E%3Ctext x='50' y='45' text-anchor='middle' font-family='cursive' font-weight='700' font-size='19' fill='%23232A36'%3ENote%3C/text%3E%3Ctext x='50' y='67' text-anchor='middle' font-family='cursive' font-weight='700' font-size='19' fill='%232E5FA3'%3EGrid%3C/text%3E%3C/svg%3E" />
+<title>NoteGrid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFFFFF;
+    --paper-shadow:#00000060;
+    --ink:#1C1B18;
+    --ink-soft:#4A473E;
+    --redpencil:#A23B34;
+    --redpencil-dark:#7E2C27;
+    --pencil:#8C8570;
+    --line:#3A362C;
+    --line-faint:#3A362C55;
+    --backdrop:#14171B;
+    --backdrop-2:#1D2126;
+    --white:#FFFFFF;
+    --font-display:'Kalam', cursive;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    font-family:var(--font-body);
+    background:
+      radial-gradient(1200px 600px at 20% -10%, #2b3240 0%, transparent 60%),
+      linear-gradient(180deg, var(--backdrop) 0%, var(--backdrop-2) 100%);
+    color:var(--ink);
+    min-height:100%;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; gap:14px;
+    padding:12px 22px;
+    background:rgba(20,23,27,0.95);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid #ffffff14;
+    flex-wrap:wrap;
+  }
+  .brand-logo{
+    display:block;
+    margin-right:8px;
+    flex-shrink:0;
+  }
+  #songTitle{
+    font-family:var(--font-display);
+    font-size:21px;
+    font-weight:700;
+    background:transparent;
+    border:none;
+    border-bottom:1px solid transparent;
+    color:var(--paper);
+    padding:4px 2px;
+    min-width:160px;
+    flex:1 1 220px;
+  }
+  #songTitle:focus{ outline:none; border-bottom:1px solid var(--redpencil); }
+  #songTitle::placeholder{ color:#ffffff55; }
+
+  .toolbar-group{ display:flex; align-items:center; gap:8px; }
+  .toolbar label{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:#ffffff88;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+  }
+  .toolbar select, .toolbar input[type=number]{
+    font-family:var(--font-mono);
+    font-size:13px;
+    background:#ffffff10;
+    border:1px solid #ffffff22;
+    color:var(--paper);
+    border-radius:6px;
+    padding:6px 8px;
+    width:64px;
+  }
+  .toolbar select{ width:auto; }
+  .toolbar select:focus, .toolbar input:focus{ outline:2px solid var(--redpencil); outline-offset:1px; }
+
+  .btn{
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:13px;
+    border-radius:7px;
+    padding:8px 13px;
+    border:1px solid #ffffff28;
+    background:#ffffff10;
+    color:var(--paper);
+    cursor:pointer;
+  }
+  .btn:hover{ background:#ffffff1c; }
+  .btn:focus-visible{ outline:2px solid var(--redpencil); outline-offset:2px; }
+  .btn-primary{
+    background:var(--redpencil);
+    border-color:var(--redpencil);
+    color:#fff;
+  }
+  .btn-primary:hover{ background:var(--redpencil-dark); }
+  .btn:disabled{ opacity:0.35; cursor:default; }
+  .btn:disabled:hover{ background:#ffffff10; }
+
+  /* ---------- Sheet page ---------- */
+  .page-wrap{
+    padding:36px 16px 80px;
+    display:flex;
+    justify-content:center;
+  }
+  .sheet-page{
+    width:100%;
+    max-width:900px;
+    background:var(--paper);
+    border-radius:2px;
+    box-shadow:0 30px 60px var(--paper-shadow), 0 2px 0 #ffffff25 inset;
+    padding:44px 46px 54px;
+    position:relative;
+  }
+
+  .annotation{
+    position:absolute;
+    display:inline-flex;
+    align-items:flex-start;
+    gap:2px;
+    z-index:5;
+  }
+  .annotation-handle{
+    cursor:move;
+    color:var(--pencil);
+    font-size:13px;
+    line-height:18px;
+    opacity:0;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  .annotation:hover .annotation-handle,
+  .annotation:focus-within .annotation-handle{
+    opacity:0.8;
+  }
+  .annotation-text{
+    min-width:16px;
+    min-height:18px;
+    font-family:var(--font-body);
+    font-size:14px;
+    color:var(--ink);
+    background:transparent;
+    padding:1px 3px;
+    border-radius:2px;
+    outline:1px dashed transparent;
+    cursor:text;
+    white-space:pre-wrap;
+  }
+  .annotation-text:hover, .annotation-text:focus{
+    outline-color:#A23B3466;
+  }
+  .annotation-text:empty::before{
+    content:'texte\2026';
+    color:var(--pencil);
+    font-style:italic;
+  }
+  @media print{
+    .annotation-handle{ display:none; }
+    .annotation-text{ outline:none; }
+    .annotation-text:empty{ display:none; }
+  }
+
+  .tempo-mark{
+    position:absolute;
+    top:20px;
+    left:46px;
+    display:none;
+    align-items:center;
+    gap:4px;
+    font-family:var(--font-mono);
+    font-size:14px;
+    color:var(--ink);
+  }
+  .tempo-mark.visible{ display:flex; }
+  .tempo-mark svg{ display:block; }
+  .tempo-show-label{
+    display:flex; align-items:center; gap:4px;
+    font-family:var(--font-mono); font-size:11px; color:#ffffff88;
+    text-transform:uppercase; letter-spacing:0.06em;
+    cursor:pointer;
+  }
+
+  .print-title{
+    display:block;
+    width:100%;
+    text-align:center;
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:36px;
+    color:var(--ink);
+    margin:0 0 22px;
+    background:transparent;
+    border:none;
+    border-bottom:1px solid transparent;
+    padding:2px 4px 4px;
+  }
+  .print-title::placeholder{ color:var(--pencil); }
+  .print-title:focus{ outline:none; border-bottom:1px solid var(--redpencil); }
+  @media print{
+    .print-title::placeholder{ color:transparent; }
+  }
+
+  .empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--ink-soft);
+    font-family:var(--font-display);
+  }
+  .empty-state p{ font-size:20px; margin-bottom:16px; }
+
+  /* ---------- Section ---------- */
+  .sheet-section{
+    margin-bottom:10px;
+    page-break-inside:avoid;
+  }
+
+  .icon-btn{
+    font-family:var(--font-mono);
+    font-size:12px;
+    background:transparent;
+    border:1px solid var(--line-faint);
+    color:var(--ink-soft);
+    border-radius:5px;
+    padding:5px 9px;
+    cursor:pointer;
+  }
+  .icon-btn:hover{ background:#00000008; border-color:var(--ink); color:var(--ink); }
+  .icon-btn.danger:hover{ border-color:var(--redpencil); color:var(--redpencil); }
+  .icon-btn:focus-visible{ outline:2px solid var(--redpencil); outline-offset:1px; }
+
+  /* ---------- Bars (barlines are drawn inside the staff SVG, no boxes) ---------- */
+  .bars-grid{
+    display:block;
+  }
+  .bar-row{
+    display:flex;
+    break-inside:avoid;
+    page-break-inside:avoid;
+  }
+  .bar-cell{
+    flex:0 0 25%;
+    min-width:130px;
+    padding:20px 0 3px;
+    position:relative;
+    cursor:pointer;
+    border-radius:4px;
+  }
+  .bar-cell.selected{
+    background:#A23B342A;
+    box-shadow:0 0 0 3px var(--redpencil) inset;
+  }
+
+  .bar-top{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:2px;
+    padding:0 8px;
+  }
+  .bar-num{
+    font-family:var(--font-mono);
+    font-size:9.5px;
+    color:var(--pencil);
+  }
+  .mini-btn{
+    font-size:11px;
+    line-height:1;
+    background:transparent;
+    border:none;
+    color:var(--pencil);
+    cursor:pointer;
+    padding:2px 4px;
+    border-radius:4px;
+  }
+  .mini-btn:hover{ color:var(--redpencil); background:#00000008; }
+  .mini-btn:focus-visible{ outline:2px solid var(--redpencil); }
+  .mini-btn.active{ color:var(--redpencil); }
+
+  .section-mark{
+    position:absolute;
+    top:0;
+    left:0;
+    width:28px;
+    height:20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:16px;
+    line-height:1;
+    padding:4px 0 0;
+    color:var(--ink);
+    background:var(--paper);
+    border:1.6px solid var(--ink);
+    border-radius:2px;
+    z-index:6;
+  }
+  .section-mark:focus{ outline:none; border-color:var(--redpencil); }
+
+  .chord-input{
+    position:absolute;
+    top:2px;
+    left:8px;
+    right:8px;
+    width:auto;
+    z-index:2;
+    font-family:var(--font-display);
+    font-size:18px;
+    font-weight:700;
+    color:var(--ink);
+    background:transparent;
+    border:none;
+    border-bottom:1px solid transparent;
+    padding:0 6px 0;
+    line-height:1.2;
+    text-align:left;
+  }
+  .chord-input-1{ left:8px; right:52%; }
+  .chord-input-2{ left:52%; right:8px; }
+  .chord-input::placeholder{ color:var(--pencil); font-family:var(--font-mono); font-size:14px; }
+  .chord-input:focus{ outline:none; border-bottom:1px solid var(--redpencil); }
+
+  .bar-cell.chord-inside .chord-input{
+    top:28px;
+  }
+
+  /* ---------- Staff (always visible, like real manuscript paper) ---------- */
+  .staff-svg{ display:block; cursor:crosshair; }
+  .staff-line{ stroke:var(--ink); stroke-width:1; }
+  .ledger{ stroke:var(--ink); stroke-width:1; }
+  .barline{ stroke:var(--ink); stroke-width:1.2; }
+  .barline-bold{ stroke:var(--ink); stroke-width:2.6; }
+  .barline-final{ stroke:var(--ink); stroke-width:12; }
+  .repeat-dot{ fill:var(--ink); stroke:none; }
+  .repeat-sim-slash{ stroke:var(--ink); stroke-width:1.8; stroke-linecap:round; }
+  .barline-tail{ fill:none; stroke:var(--ink); stroke-width:2.8; stroke-linecap:round; }
+  .notehead.filled{ fill:var(--ink); stroke:var(--ink); }
+  .notehead.hollow{ fill:var(--paper); stroke:var(--ink); stroke-width:1; }
+  .stem{ stroke:var(--ink); stroke-width:0.9; }
+  .flag{ fill:none; stroke:var(--ink); stroke-width:0.9; }
+  .beam{ stroke:var(--ink); stroke-width:2.2; stroke-linecap:round; }
+  .acc-sym{ font-size:14px; fill:var(--ink); }
+  .rest-block{ fill:var(--ink); stroke:none; }
+  .rest-stroke{ fill:none; stroke:var(--ink); stroke-width:1.4; stroke-linecap:round; }
+  .rest-dot{ fill:var(--ink); stroke:none; }
+  .aug-dot{ fill:var(--ink); stroke:none; }
+  .note-g{ cursor:pointer; }
+  .note-g:hover .notehead{ opacity:0.55; }
+  .eraser-mode .note-g{ cursor:not-allowed; }
+  .eraser-mode .note-g:hover .notehead{ opacity:0.35; fill:var(--redpencil); stroke:var(--redpencil); }
+  .text-tool-mode .sheet-page{ cursor:text; }
+  .input-mode-chord .staff-svg{ pointer-events:none; }
+  .input-mode-note .chord-input{ pointer-events:none; }
+  .note-g.selected .notehead{ fill:var(--redpencil); stroke:var(--redpencil); }
+  .note-g.selected .stem{ stroke:var(--redpencil); }
+
+  /* ---------- Global note tool (in header toolbar) ---------- */
+  #toolPalette{ display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
+  .tool-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  #toolPalette .tool-group{ display:flex; gap:2px; }
+  .tool-btn{
+    font-size:14px;
+    line-height:1;
+    background:#ffffff10;
+    border:1px solid #ffffff28;
+    border-radius:5px;
+    color:var(--paper);
+    padding:5px 7px;
+    cursor:pointer;
+    min-width:28px;
+  }
+  .tool-btn.active{
+    background:var(--redpencil);
+    border-color:var(--redpencil);
+  }
+  .tool-btn:hover{ background:#ffffff22; }
+  .tool-btn:focus-visible{ outline:2px solid var(--redpencil); outline-offset:1px; }
+  .eraser-btn{ background:#2E5FA3; border-color:#2E5FA3; color:#fff; }
+  .eraser-btn:hover{ background:#3A70BA; }
+  .eraser-btn.active{ background:var(--redpencil); border-color:var(--redpencil); }
+  .acc-btn{ font-size:20px; }
+  .clef-tool-btn{ display:inline-flex; align-items:center; justify-content:center; }
+  .dur-icon{ display:block; }
+  .dur-notehead.filled{ fill:currentColor; stroke:currentColor; }
+  .dur-notehead.hollow{ fill:none; stroke:currentColor; stroke-width:1.3; }
+  .dur-stem{ stroke:currentColor; stroke-width:1.1; }
+  .dur-flag{ fill:none; stroke:currentColor; stroke-width:1.1; }
+  .dur-bar-thin{ stroke:currentColor; stroke-width:1.3; }
+  .dur-bar-thick{ stroke:currentColor; stroke-width:3; }
+  .dur-bar-dot{ fill:currentColor; stroke:none; }
+  .mark-icon-box{ fill:none; stroke:currentColor; stroke-width:1.3; }
+  .mark-icon-text{ fill:currentColor; font-family:var(--font-display); font-weight:700; font-size:10px; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:640px){
+    .bar-cell{ min-width:80px; }
+    .sheet-page{ padding:28px 20px 34px; }
+  }
+
+  /* ---------- Print ---------- */
+  @page{ margin:14mm; }
+  @media print{
+    html, body{ background:#fff !important; }
+    .toolbar{ display:none; }
+    .page-wrap{ padding:0; display:block; }
+    .sheet-page{
+      box-shadow:none;
+      max-width:100%;
+      width:100%;
+      border-radius:0;
+      background:#fff !important;
+      background-image:none !important;
+      padding:0;
+    }
+    .icon-btn, .mini-btn, .staff-toolbar, .staff-hint{ display:none !important; }
+    .bar-cell{ min-height:auto; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <svg class="brand-logo" viewBox="0 0 100 100" width="32" height="32" role="img" aria-label="NoteGrid">
+      <circle cx="50" cy="50" r="46" fill="#FFFFFF" stroke="#2E5FA3" stroke-width="3"/>
+      <line x1="8" y1="38" x2="92" y2="38" stroke="#232A36" stroke-width="1.3"/>
+      <line x1="8" y1="45" x2="92" y2="45" stroke="#232A36" stroke-width="1.3"/>
+      <line x1="8" y1="52" x2="92" y2="52" stroke="#232A36" stroke-width="1.3"/>
+      <line x1="8" y1="59" x2="92" y2="59" stroke="#232A36" stroke-width="1.3"/>
+      <line x1="8" y1="66" x2="92" y2="66" stroke="#232A36" stroke-width="1.3"/>
+      <text x="50" y="45" text-anchor="middle" font-family="Kalam, cursive" font-weight="700" font-size="19" fill="#232A36">Note</text>
+      <text x="50" y="67" text-anchor="middle" font-family="Kalam, cursive" font-weight="700" font-size="19" fill="#2E5FA3">Grid</text>
+    </svg>
+    <input id="songTitle" placeholder="Titre de la chanson" />
+    <div class="toolbar-group">
+      <label for="timeSig">Mesure</label>
+      <select id="timeSig">
+        <option value="2/2">2/2</option>
+        <option value="2/4">2/4</option>
+        <option value="3/4">3/4</option>
+        <option value="4/4" selected>4/4</option>
+        <option value="5/4">5/4</option>
+        <option value="6/4">6/4</option>
+        <option value="7/4">7/4</option>
+        <option value="6/8">6/8</option>
+        <option value="7/8">7/8</option>
+        <option value="9/8">9/8</option>
+        <option value="11/8">11/8</option>
+      </select>
+    </div>
+    <div class="toolbar-group">
+      <label for="tempo">BPM</label>
+      <input id="tempo" type="number" min="30" max="260" value="100" />
+      <label class="tempo-show-label"><input type="checkbox" id="showTempoToggle" /> Tempo</label>
+    </div>
+    <div class="toolbar-group" id="toolPalette"></div>
+    <div class="toolbar-group">
+      <button class="btn" id="undoBtn" data-action="undo" title="Annuler">↶ Annuler</button>
+      <button class="btn" id="redoBtn" data-action="redo" title="Rétablir">↷ Rétablir</button>
+    </div>
+    <div class="toolbar-group">
+      <button class="btn" data-action="add-section">+ Section</button>
+      <button class="btn" data-action="del-section-sel" title="Supprimer la section de la sélection">✕ Section</button>
+      <button class="btn" data-action="export-json">⇩ Exporter</button>
+      <button class="btn" data-action="import-json">⇧ Importer</button>
+      <button class="btn btn-primary" data-action="print" title="Imprimer ou enregistrer en PDF">🖨 Imprimer / PDF</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json" style="display:none" />
+  </div>
+
+  <div class="page-wrap">
+    <div class="sheet-page">
+      <div id="tempoMark" class="tempo-mark"></div>
+      <input id="printTitle" class="print-title" placeholder="Titre de la chanson" />
+      <div id="sheet"></div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  'use strict';
+
+  var STORAGE_KEY = 'chordSheetApp_v1';
+  var PITCH_CLASS = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+  // Bottom(0) -> top(12) on a treble staff: C4,D4,E4,F4,G4,A4,B4,C5,D5,E5,F5,G5,A5
+  var STEPS = [
+    {n:'C',o:4},{n:'D',o:4},{n:'E',o:4},{n:'F',o:4},{n:'G',o:4},{n:'A',o:4},{n:'B',o:4},
+    {n:'C',o:5},{n:'D',o:5},{n:'E',o:5},{n:'F',o:5},{n:'G',o:5},{n:'A',o:5}
+  ];
+  var LINE_IDX = [2,4,6,8,10]; // E4 G4 B4 D5 F5
+  var DUR_BEATS = {ronde:4, blanche:2, noire:1, croche:0.5, doubleCroche:0.25};
+  var DUR_LABEL = {ronde:'\uD834\uDD5D', blanche:'\uD834\uDD5E', noire:'\u2669', croche:'\u266A', doubleCroche:'\u266C'};
+  var CLEF_GLYPH = {sol:'\uD834\uDD1E\uFE0E', fa:'\uD834\uDD22\uFE0E', ut:'\uD834\uDD21\uFE0E'};
+  var CLEF_LABEL = {sol:'Sol', fa:'Fa', ut:'Ut'};
+
+  var uidCounter = 1;
+  function uid(prefix){ return prefix + (uidCounter++) + '_' + Date.now().toString(36).slice(-4); }
+
+  function defaultBar(){
+    return { id: uid('bar'), chord:'', chord2:'', clef:null, notes:[], mark:null, repeatSim:false };
+  }
+  var activeDur = 'noire';
+  var activeAcc = 0;
+  var activeDot = false;
+  var activeRest = false;
+  var inputMode = 'chord';
+  var activeEraser = false;
+  var activeTextTool = false;
+  var activeBarlineEraser = false;
+  var selectedBarIds = {};
+  var selectedNoteKeys = {};
+  function defaultSection(name){
+    var bars = [];
+    for(var i=0;i<8;i++) bars.push(defaultBar());
+    return { id: uid('sec'), name: name, bars: bars };
+  }
+  function defaultSong(){
+    return { title:'Sans titre', timeSig:'4/4', tempo:100, sections:[defaultSection('Section 1')], annotations:[], showTempo:false };
+  }
+
+  function loadSong(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return null;
+      var data = JSON.parse(raw);
+      if(data && Array.isArray(data.sections)) return data;
+      return null;
+    }catch(e){ return null; }
+  }
+  function saveSong(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(song)); }catch(e){}
+  }
+
+  var song = loadSong() || defaultSong();
+
+  // Repair any duplicate section/bar ids that may have slipped into saved
+  // data (e.g. from an earlier bug or a manually edited JSON import).
+  // Without unique ids, selecting one bar can silently "select" every
+  // other bar that shares the same id, which then get duplicated too.
+  function ensureUniqueIds(){
+    if(!Array.isArray(song.annotations)) song.annotations = [];
+    if(typeof song.showTempo !== 'boolean') song.showTempo = false;
+    var seen = {};
+    song.sections.forEach(function(sec){
+      if(!sec.id || seen[sec.id]){ sec.id = uid('sec'); }
+      seen[sec.id] = true;
+      sec.bars.forEach(function(bar){
+        if(!bar.id || seen[bar.id]){ bar.id = uid('bar'); }
+        seen[bar.id] = true;
+      });
+    });
+    saveSong();
+  }
+  ensureUniqueIds();
+
+  var history = [JSON.stringify(song)];
+  var historyIndex = 0;
+  var HISTORY_LIMIT = 60;
+  var historyTimer = null;
+
+  function commitHistory(){
+    var snap = JSON.stringify(song);
+    if(history[historyIndex] === snap) return;
+    history = history.slice(0, historyIndex + 1);
+    history.push(snap);
+    if(history.length > HISTORY_LIMIT) history.shift();
+    historyIndex = history.length - 1;
+    updateUndoRedoButtons();
+  }
+
+  function scheduleHistoryCommit(){
+    clearTimeout(historyTimer);
+    historyTimer = setTimeout(commitHistory, 600);
+  }
+
+  function updateUndoRedoButtons(){
+    var undoBtn = document.getElementById('undoBtn');
+    var redoBtn = document.getElementById('redoBtn');
+    if(undoBtn) undoBtn.disabled = (historyIndex <= 0);
+    if(redoBtn) redoBtn.disabled = (historyIndex >= history.length - 1);
+  }
+
+  function noteKey(sectionId, barId, idx){
+    return sectionId + '|' + barId + '|' + idx;
+  }
+
+  function applyToSelectedNotes(fn){
+    var any = false;
+    song.sections.forEach(function(sec){
+      sec.bars.forEach(function(bar){
+        bar.notes.forEach(function(n, i){
+          if(selectedNoteKeys[noteKey(sec.id, bar.id, i)]){ fn(n); any = true; }
+        });
+      });
+    });
+    return any;
+  }
+
+  function findBar(sectionId, barId){
+    var sec = null, bar = null;
+    for(var i=0;i<song.sections.length;i++){
+      if(song.sections[i].id===sectionId){ sec = song.sections[i]; break; }
+    }
+    if(sec){
+      for(var j=0;j<sec.bars.length;j++){
+        if(sec.bars[j].id===barId){ bar = sec.bars[j]; break; }
+      }
+    }
+    return {sec:sec, bar:bar};
+  }
+
+  function escapeHtml(str){
+    return String(str==null?'':str).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  // ---------------- Rendering ----------------
+  var sheetEl = document.getElementById('sheet');
+  var titleInput = document.getElementById('songTitle');
+  var timeSigSel = document.getElementById('timeSig');
+  var tempoInput = document.getElementById('tempo');
+
+  function render(){
+    titleInput.value = song.title;
+    timeSigSel.value = song.timeSig;
+    tempoInput.value = song.tempo;
+    document.title = song.title || 'Sans titre';
+    var printTitleEl = document.getElementById('printTitle');
+    if(printTitleEl) printTitleEl.value = song.title || '';
+    var showTempoEl = document.getElementById('showTempoToggle');
+    if(showTempoEl) showTempoEl.checked = !!song.showTempo;
+    updateTempoMark();
+    sheetEl.innerHTML = '';
+    if(song.sections.length===0){
+      sheetEl.appendChild(renderEmptyState());
+    } else {
+      song.sections.forEach(function(sec){ sheetEl.appendChild(renderSection(sec)); });
+    }
+    renderAnnotations();
+    saveSong();
+  }
+
+  function updateTempoMark(){
+    var el = document.getElementById('tempoMark');
+    if(!el) return;
+    el.classList.toggle('visible', !!song.showTempo);
+    if(song.showTempo){
+      el.innerHTML = buildDurIcon('noire') + '<span>= ' + song.tempo + '</span>';
+    }
+  }
+
+  function renderAnnotations(){
+    var page = document.querySelector('.sheet-page');
+    page.querySelectorAll('.annotation').forEach(function(el){ el.remove(); });
+    (song.annotations || []).forEach(function(ann){
+      var wrap = document.createElement('div');
+      wrap.className = 'annotation';
+      wrap.dataset.annId = ann.id;
+      wrap.style.left = ann.xPct + '%';
+      wrap.style.top = ann.yPct + '%';
+
+      var handle = document.createElement('span');
+      handle.className = 'annotation-handle';
+      handle.contentEditable = 'false';
+      handle.title = 'Glisser pour d\u00e9placer';
+      handle.textContent = '\u2836';
+
+      var text = document.createElement('div');
+      text.className = 'annotation-text';
+      text.contentEditable = 'true';
+      text.textContent = ann.text;
+      text.addEventListener('input', function(){
+        ann.text = text.textContent;
+        saveSong();
+        scheduleHistoryCommit();
+      });
+      text.addEventListener('blur', function(){
+        if(!text.textContent.trim()){
+          song.annotations = song.annotations.filter(function(a){ return a.id !== ann.id; });
+          render();
+          commitHistory();
+        }
+      });
+
+      wrap.appendChild(handle);
+      wrap.appendChild(text);
+      page.appendChild(wrap);
+    });
+  }
+
+  function renderEmptyState(){
+    var div = document.createElement('div');
+    div.className = 'empty-state';
+    div.innerHTML = '<p>Ta feuille est vide.</p><button class="btn btn-primary" data-action="add-section">+ Ajouter une section</button>';
+    return div;
+  }
+
+  function renderSection(sec){
+    var wrap = document.createElement('section');
+    wrap.className = 'sheet-section';
+    wrap.dataset.sectionId = sec.id;
+    wrap.innerHTML = '<div class="bars-grid"></div>';
+    var grid = wrap.querySelector('.bars-grid');
+    var total = sec.bars.length;
+    var row = null;
+    sec.bars.forEach(function(bar, i){
+      if(i % 4 === 0){
+        row = document.createElement('div');
+        row.className = 'bar-row';
+        grid.appendChild(row);
+      }
+      var isFirst = (i===0);
+      var isLast = (i===total-1);
+      var isGroupEnd = ((i+1)%4===0);
+      row.appendChild(renderBar(sec, bar, i, isFirst, isLast, isGroupEnd));
+    });
+    return wrap;
+  }
+
+  function renderBar(sec, bar, index, isFirst, isLast, isGroupEnd){
+    var cell = document.createElement('div');
+    var hasNotes = bar.notes.length > 0;
+    cell.className = 'bar-cell' + (hasNotes ? '' : ' chord-inside') + (selectedBarIds[bar.id] ? ' selected' : '');
+    cell.dataset.sectionId = sec.id;
+    cell.dataset.barId = bar.id;
+    cell.dataset.action = 'select-bar';
+    var chord1Left = (!hasNotes && bar.clef) ? ' style="left:36px"' : '';
+    var markHtml = bar.mark
+      ? '<input class="section-mark" data-action="edit-mark" maxlength="2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="' + escapeHtml(bar.mark) + '" />'
+      : '';
+    var html =
+      markHtml +
+      '<input class="chord-input chord-input-1" data-action="edit-chord" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"' + chord1Left + ' value="' + escapeHtml(bar.chord) + '" placeholder="" />' +
+      '<input class="chord-input chord-input-2" data-action="edit-chord2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="' + escapeHtml(bar.chord2 || '') + '" placeholder="" />' +
+      buildStaffSVG(bar, isFirst, isLast, isGroupEnd, sec.id);
+    cell.innerHTML = html;
+    return cell;
+  }
+
+  function buildStaffSVG(bar, isFirst, isLast, isGroupEnd, sectionId){
+    var width = 260, halfGap = 3.6, baseY = 72;
+    // Compact sizing: targets ~19mm per staff row (chord + staff), so that
+    // 14 rows fit the usable height of an A4 page by default.
+    // The 0.5cm gap between the chord label and the top staff line stays fixed.
+    var cropTop = 29, viewH = 76 - cropTop;
+    var svg = '<svg class="staff-svg" data-action="staff-click" viewBox="0 ' + cropTop + ' ' + width + ' ' + viewH + '" width="100%" height="' + viewH + '">';
+    var lineX1 = bar.clef ? 32 : 0;
+    var lineX2 = width;
+    LINE_IDX.forEach(function(i){
+      var y = baseY - i*halfGap;
+      svg += '<line x1="' + lineX1 + '" y1="' + y + '" x2="' + lineX2 + '" y2="' + y + '" class="staff-line" />';
+    });
+    var topY = baseY - 10*halfGap, botY = baseY - 2*halfGap;
+    var midY = baseY - 6*halfGap;
+    var rx = width;
+    if(bar.special === 'repeatStart'){
+      svg += '<line x1="3" y1="' + topY + '" x2="3" y2="' + botY + '" class="barline-bold" />';
+      svg += '<path d="M 3 ' + topY + ' q 2.5 -4 6 -6" class="barline-tail" />';
+      svg += '<path d="M 3 ' + botY + ' q 2.5 4 6 6" class="barline-tail" />';
+      svg += '<line x1="7" y1="' + topY + '" x2="7" y2="' + botY + '" class="barline" />';
+      svg += '<circle cx="10.5" cy="' + (midY-4) + '" r="1.3" class="repeat-dot" />';
+      svg += '<circle cx="10.5" cy="' + (midY+4) + '" r="1.3" class="repeat-dot" />';
+    }
+    if(bar.special === 'final'){
+      svg += '<line x1="' + (rx-6) + '" y1="' + topY + '" x2="' + (rx-6) + '" y2="' + botY + '" class="barline" />';
+      svg += '<line x1="' + rx + '" y1="' + topY + '" x2="' + rx + '" y2="' + botY + '" class="barline-final" />';
+    } else if(bar.special === 'double'){
+      svg += '<line x1="' + (rx-4) + '" y1="' + topY + '" x2="' + (rx-4) + '" y2="' + botY + '" class="barline" />';
+      svg += '<line x1="' + rx + '" y1="' + topY + '" x2="' + rx + '" y2="' + botY + '" class="barline" />';
+    } else if(bar.special === 'repeatEnd'){
+      svg += '<circle cx="' + (rx-10.5) + '" cy="' + (midY-4) + '" r="1.3" class="repeat-dot" />';
+      svg += '<circle cx="' + (rx-10.5) + '" cy="' + (midY+4) + '" r="1.3" class="repeat-dot" />';
+      svg += '<line x1="' + (rx-7) + '" y1="' + topY + '" x2="' + (rx-7) + '" y2="' + botY + '" class="barline" />';
+      svg += '<line x1="' + rx + '" y1="' + topY + '" x2="' + rx + '" y2="' + botY + '" class="barline-bold" />';
+      svg += '<path d="M ' + rx + ' ' + topY + ' q -2.5 -4 -6 -6" class="barline-tail" />';
+      svg += '<path d="M ' + rx + ' ' + botY + ' q -2.5 4 -6 6" class="barline-tail" />';
+    } else if(isGroupEnd){
+      svg += '<line x1="' + rx + '" y1="' + topY + '" x2="' + rx + '" y2="' + botY + '" class="barline-bold" />';
+    } else {
+      svg += '<line x1="' + rx + '" y1="' + topY + '" x2="' + rx + '" y2="' + botY + '" class="barline" />';
+    }
+
+    if(bar.repeatSim){
+      var simCx = width/2;
+      svg += '<line x1="' + (simCx-6) + '" y1="' + (midY+7) + '" x2="' + (simCx+6) + '" y2="' + (midY-7) + '" class="repeat-sim-slash" />';
+      svg += '<circle cx="' + (simCx-4) + '" cy="' + (midY-4) + '" r="1.4" class="repeat-dot" />';
+      svg += '<circle cx="' + (simCx+4) + '" cy="' + (midY+4) + '" r="1.4" class="repeat-dot" />';
+    }
+
+    var notes = bar.notes;
+    var leftM = bar.clef ? 26 : 8, rightM = 10;
+    var n = notes.length;
+    var spacing = n>0 ? (width-leftM-rightM)/n : 0;
+
+    // Group consecutive notes of the same beam-able duration (croche/doubleCroche)
+    // so they share a single beam instead of individual flags.
+    var groups = [];
+    var gi = 0;
+    while(gi < notes.length){
+      var gd = notes[gi].dur;
+      if(!notes[gi].isRest && (gd==='croche' || gd==='doubleCroche')){
+        var gj = gi;
+        while(gj+1 < notes.length && notes[gj+1].dur===gd){ gj++; }
+        if(gj > gi){ groups.push({start:gi, end:gj, dur:gd}); }
+        gi = gj+1;
+      } else { gi++; }
+    }
+    var beamedIdx = {};
+    groups.forEach(function(g){
+      var downCount=0, upCount=0, extremeY=null;
+      for(var k=g.start;k<=g.end;k++){
+        beamedIdx[k] = g;
+        var ny = baseY - notes[k].step*halfGap;
+        if(notes[k].step>=6) downCount++; else upCount++;
+        if(extremeY===null){ extremeY = ny; }
+      }
+      g.stemDown = downCount >= upCount;
+      for(var k2=g.start;k2<=g.end;k2++){
+        var ny2 = baseY - notes[k2].step*halfGap;
+        if(g.stemDown){ if(ny2>extremeY) extremeY=ny2; } else { if(ny2<extremeY) extremeY=ny2; }
+      }
+      g.beamY = g.stemDown ? extremeY+18 : extremeY-18;
+    });
+
+    var midY = baseY - 6*halfGap;
+    var restLineY = baseY - 8*halfGap;
+
+    notes.forEach(function(note, i){
+      var x = leftM + spacing*(i+0.5);
+      var selCls = selectedNoteKeys[noteKey(sectionId, bar.id, i)] ? ' selected' : '';
+      svg += '<g class="note-g' + selCls + '" data-action="del-note" data-idx="' + i + '">';
+
+      if(note.isRest){
+        if(note.dur==='ronde'){
+          svg += '<rect x="' + (x-3) + '" y="' + restLineY + '" width="6" height="2.6" class="rest-block" />';
+        } else if(note.dur==='blanche'){
+          svg += '<rect x="' + (x-3) + '" y="' + (midY-2.6) + '" width="6" height="2.6" class="rest-block" />';
+        } else if(note.dur==='noire'){
+          svg += '<path d="M ' + (x+1.5) + ' ' + (midY-6) + ' L ' + (x-2) + ' ' + (midY-2) + ' L ' + (x+2) + ' ' + midY + ' L ' + (x-2) + ' ' + (midY+3) + ' L ' + (x+1.5) + ' ' + (midY+7) + '" class="rest-stroke" />';
+        } else {
+          svg += '<line x1="' + (x+2) + '" y1="' + (midY-6) + '" x2="' + (x-2) + '" y2="' + (midY+6) + '" class="rest-stroke" />';
+          svg += '<circle cx="' + (x+2) + '" cy="' + (midY-6) + '" r="1.2" class="rest-dot" />';
+          if(note.dur==='doubleCroche'){
+            svg += '<circle cx="' + (x+0.3) + '" cy="' + (midY-2) + '" r="1.2" class="rest-dot" />';
+          }
+        }
+        if(note.dotted){
+          svg += '<circle cx="' + (x+6) + '" cy="' + midY + '" r="1.4" class="aug-dot" />';
+        }
+        svg += '</g>';
+        return;
+      }
+
+      var y = baseY - note.step*halfGap;
+      var grp = beamedIdx[i];
+      var stemDown = grp ? grp.stemDown : (note.step >= 6);
+      var hollow = (note.dur==='ronde' || note.dur==='blanche');
+
+      if(note.step<=0 || note.step>=12){
+        svg += '<line x1="' + (x-6.5) + '" y1="' + y + '" x2="' + (x+6.5) + '" y2="' + y + '" class="ledger" />';
+      }
+      svg += '<ellipse cx="' + x + '" cy="' + y + '" rx="4.3" ry="3.2" transform="rotate(-18 ' + x + ' ' + y + ')" class="notehead ' + (hollow?'hollow':'filled') + '" />';
+      if(note.dur!=='ronde'){
+        var stemX = stemDown ? x-4.1 : x+4.1;
+        var stemY2 = grp ? grp.beamY : (stemDown ? y+22 : y-22);
+        svg += '<line x1="' + stemX + '" y1="' + y + '" x2="' + stemX + '" y2="' + stemY2 + '" class="stem" />';
+        if(!grp){
+          var flagOffsets = note.dur==='doubleCroche' ? [0,7.2] : (note.dur==='croche' ? [0] : []);
+          flagOffsets.forEach(function(off){
+            var fy = stemDown ? stemY2 - off : stemY2 + off;
+            svg += stemDown
+              ? '<path d="M ' + stemX + ' ' + fy + ' q 7.2 -2.9 5.8 -10.1" class="flag" />'
+              : '<path d="M ' + stemX + ' ' + fy + ' q 7.2 2.9 5.8 10.1" class="flag" />';
+          });
+        }
+      }
+      if(note.acc===1) svg += '<text x="' + (x-18) + '" y="' + (y+3.6) + '" class="acc-sym">\u266F</text>';
+      if(note.acc===-1) svg += '<text x="' + (x-18) + '" y="' + (y+3.6) + '" class="acc-sym">\u266D</text>';
+      if(note.dotted){
+        var dotY = (note.step % 2 === 0) ? y-3 : y;
+        svg += '<circle cx="' + (x+8) + '" cy="' + dotY + '" r="1.4" class="aug-dot" />';
+      }
+      svg += '</g>';
+    });
+
+    groups.forEach(function(g){
+      var x1 = leftM + spacing*(g.start+0.5);
+      var x2 = leftM + spacing*(g.end+0.5);
+      var stemX1 = g.stemDown ? x1-4.1 : x1+4.1;
+      var stemX2 = g.stemDown ? x2-4.1 : x2+4.1;
+      svg += '<line x1="' + stemX1 + '" y1="' + g.beamY + '" x2="' + stemX2 + '" y2="' + g.beamY + '" class="beam" />';
+      if(g.dur==='doubleCroche'){
+        var y2b = g.stemDown ? g.beamY - 4.8 : g.beamY + 4.8;
+        svg += '<line x1="' + stemX1 + '" y1="' + y2b + '" x2="' + stemX2 + '" y2="' + y2b + '" class="beam" />';
+      }
+    });
+
+    svg += '</svg>';
+    return svg;
+  }
+
+  // ---------------- Audio ----------------
+  var audioCtx = null;
+  function getCtx(){
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function noteFreq(step, acc){
+    var s = STEPS[step];
+    var midi = (s.o+1)*12 + PITCH_CLASS[s.n] + acc;
+    return 440 * Math.pow(2, (midi-69)/12);
+  }
+
+  function playTone(freq, startTime, duration, ctx, peak){
+    peak = peak || 0.18;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, startTime);
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(peak, startTime+0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime+duration);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(startTime);
+    osc.stop(startTime+duration+0.03);
+  }
+
+  var CHORD_QUALITIES = [
+    [/^(maj7|delta7?|\u03947?)/i, [0,4,7,11]],
+    [/^(m7|min7|-7)/i, [0,3,7,10]],
+    [/^(m6|min6)/i, [0,3,7,9]],
+    [/^(m9|min9)/i, [0,3,7,10,14]],
+    [/^(dim7)/i, [0,3,6,9]],
+    [/^(dim|\u00b0|o)/i, [0,3,6]],
+    [/^(aug|\+)/i, [0,4,8]],
+    [/^(sus2)/i, [0,2,7]],
+    [/^(sus4|sus)/i, [0,5,7]],
+    [/^(6)/, [0,4,7,9]],
+    [/^(9)/, [0,4,7,10,14]],
+    [/^(7)/, [0,4,7,10]],
+    [/^(m|min|-)/i, [0,3,7]]
+  ];
+
+  function chordFreqs(chordText){
+    if(!chordText) return null;
+    var m = chordText.trim().match(/^([A-Ga-g])(#|b)?\s*(.*)$/);
+    if(!m) return null;
+    var rootLetter = m[1].toUpperCase();
+    var rootAcc = m[2]==='#' ? 1 : (m[2]==='b' ? -1 : 0);
+    var quality = (m[3]||'').replace(/\s/g,'');
+    var intervals = [0,4,7];
+    for(var i=0;i<CHORD_QUALITIES.length;i++){
+      if(CHORD_QUALITIES[i][0].test(quality)){ intervals = CHORD_QUALITIES[i][1]; break; }
+    }
+    var rootPc = PITCH_CLASS[rootLetter] + rootAcc;
+    var baseMidi = 48 + rootPc;
+    return intervals.map(function(iv){ return 440*Math.pow(2, (baseMidi+iv-69)/12); });
+  }
+
+  function beatsPerBar(){ return parseInt(song.timeSig.split('/')[0],10) || 4; }
+
+  function playBar(bar){
+    var ctx = getCtx();
+    var now = ctx.currentTime + 0.05;
+    if(bar.notes.length>0){
+      var t = now;
+      bar.notes.forEach(function(nte){
+        var dur = DUR_BEATS[nte.dur] * (60/song.tempo);
+        playTone(noteFreq(nte.step, nte.acc), t, dur*0.92, ctx);
+        t += dur;
+      });
+    } else if(bar.chord){
+      var freqs = chordFreqs(bar.chord);
+      if(freqs){
+        var dur2 = beatsPerBar()*(60/song.tempo);
+        freqs.forEach(function(f,i){ playTone(f, now+i*0.02, dur2*0.9, ctx, 0.13); });
+      }
+    }
+  }
+
+  function playSong(){
+    var ctx = getCtx();
+    var t = ctx.currentTime + 0.1;
+    song.sections.forEach(function(sec){
+      sec.bars.forEach(function(bar){
+        var barDur = beatsPerBar()*(60/song.tempo);
+        if(bar.notes.length>0){
+          var nt = t;
+          bar.notes.forEach(function(nte){
+            var dur = DUR_BEATS[nte.dur]*(60/song.tempo);
+            playTone(noteFreq(nte.step, nte.acc), nt, dur*0.92, ctx);
+            nt += dur;
+          });
+        } else if(bar.chord){
+          var freqs = chordFreqs(bar.chord);
+          if(freqs){ freqs.forEach(function(f,i){ playTone(f, t+i*0.02, barDur*0.9, ctx, 0.13); }); }
+        }
+        t += barDur;
+      });
+    });
+  }
+
+  // ---------------- Export / Import ----------------
+  function exportJSON(){
+    var blob = new Blob([JSON.stringify(song, null, 2)], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = (song.title||'grille').replace(/[^a-z0-9\-_]+/gi,'_') + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  document.getElementById('importFile').addEventListener('change', function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      try{
+        var data = JSON.parse(ev.target.result);
+        if(data && Array.isArray(data.sections)){
+          song = data;
+          ensureUniqueIds();
+          history = [JSON.stringify(song)];
+          historyIndex = 0;
+          render();
+          updateUndoRedoButtons();
+        }
+        else { alert('Ce fichier ne ressemble pas \u00e0 une grille valide.'); }
+      }catch(err){ alert('Impossible de lire ce fichier.'); }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  function uniqueSelectedSections(){
+    var out = [];
+    song.sections.forEach(function(sec){
+      var hit = sec.bars.some(function(bar){ return selectedBarIds[bar.id]; });
+      if(hit) out.push(sec);
+    });
+    return out;
+  }
+
+  // ---------------- Click handlers ----------------
+  var clickHandlers = {
+    'add-section': function(){
+      song.sections.push(defaultSection('Section ' + (song.sections.length+1)));
+      render();
+    },
+    'del-section-sel': function(){
+      var secs = uniqueSelectedSections();
+      if(!secs.length && song.sections.length) secs = [song.sections[song.sections.length-1]];
+      if(!secs.length) return;
+      song.sections = song.sections.filter(function(s){ return secs.indexOf(s)===-1; });
+      selectedBarIds = {};
+      selectedNoteKeys = {};
+      render();
+      renderToolPalette();
+    },
+    'bars-add': function(){
+      var sectionsToAdd = {};
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar){ if(selectedBarIds[bar.id]) sectionsToAdd[sec.id] = sec; });
+      });
+      var targets = Object.keys(sectionsToAdd).length ? Object.keys(sectionsToAdd).map(function(id){ return sectionsToAdd[id]; })
+        : (song.sections.length ? [song.sections[song.sections.length-1]] : []);
+      targets.forEach(function(sec){ sec.bars.push(defaultBar()); });
+      selectedBarIds = {};
+      selectedNoteKeys = {};
+      render();
+      renderToolPalette();
+    },
+    'bars-insert': function(){
+      var toInsert = [];
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar, i){ if(selectedBarIds[bar.id]) toInsert.push({sec:sec, idx:i}); });
+      });
+      toInsert.sort(function(a,b){ return b.idx - a.idx; });
+      toInsert.forEach(function(t){ t.sec.bars.splice(t.idx, 0, defaultBar()); });
+      selectedBarIds = {};
+      selectedNoteKeys = {};
+      render();
+      renderToolPalette();
+    },
+    'bars-duplicate': function(){
+      song.sections.forEach(function(sec){
+        var idxs = [];
+        sec.bars.forEach(function(bar, i){ if(selectedBarIds[bar.id]) idxs.push(i); });
+        if(!idxs.length) return;
+        idxs.sort(function(a,b){ return a - b; });
+        var clones = idxs.map(function(i){
+          var c = JSON.parse(JSON.stringify(sec.bars[i]));
+          c.id = uid('bar');
+          return c;
+        });
+        var insertAt = idxs[idxs.length - 1] + 1;
+        sec.bars.splice.apply(sec.bars, [insertAt, 0].concat(clones));
+      });
+      selectedBarIds = {};
+      selectedNoteKeys = {};
+      render();
+      renderToolPalette();
+    },
+    'bars-deselect': function(){
+      selectedBarIds = {};
+      selectedNoteKeys = {};
+      render();
+      renderToolPalette();
+    },
+    'bars-delete': function(){
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar){
+          if(selectedBarIds[bar.id]){
+            bar.chord = '';
+            bar.clef = null;
+            bar.special = null;
+            bar.notes = [];
+          }
+        });
+      });
+      selectedBarIds = {};
+      selectedNoteKeys = {};
+      render();
+      renderToolPalette();
+    },
+    'bars-remove': function(){
+      song.sections.forEach(function(sec){
+        sec.bars = sec.bars.filter(function(bar){ return !selectedBarIds[bar.id]; });
+      });
+      selectedBarIds = {};
+      selectedNoteKeys = {};
+      render();
+      renderToolPalette();
+    },
+    'set-dur': function(el){
+      activeDur = el.dataset.dur;
+      var applied = applyToSelectedNotes(function(n){ n.dur = activeDur; });
+      renderToolPalette();
+      if(applied){ render(); commitHistory(); }
+    },
+    'set-acc': function(el){
+      activeAcc = parseInt(el.dataset.acc,10);
+      var applied = applyToSelectedNotes(function(n){ n.acc = activeAcc; });
+      renderToolPalette();
+      if(applied){ render(); commitHistory(); }
+    },
+    'toggle-dot': function(){
+      activeDot = !activeDot;
+      var applied = applyToSelectedNotes(function(n){ n.dotted = !n.dotted; });
+      renderToolPalette();
+      if(applied){ render(); commitHistory(); }
+    },
+    'toggle-rest': function(){
+      activeRest = !activeRest;
+      var applied = applyToSelectedNotes(function(n){ n.isRest = !n.isRest; });
+      renderToolPalette();
+      if(applied){ render(); commitHistory(); }
+    },
+    'set-input-mode': function(el){
+      inputMode = el.dataset.mode;
+      renderToolPalette();
+    },
+    'notes-delete': function(){
+      var any = false;
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar){
+          for(var i=bar.notes.length-1;i>=0;i--){
+            if(selectedNoteKeys[noteKey(sec.id, bar.id, i)]){ bar.notes.splice(i,1); any = true; }
+          }
+        });
+      });
+      selectedNoteKeys = {};
+      if(any){ render(); commitHistory(); }
+      renderToolPalette();
+    },
+    'toggle-eraser': function(){
+      activeEraser = !activeEraser;
+      renderToolPalette();
+    },
+    'toggle-text-tool': function(){
+      activeTextTool = !activeTextTool;
+      renderToolPalette();
+    },
+    'toggle-barline-eraser': function(){
+      activeBarlineEraser = !activeBarlineEraser;
+      renderToolPalette();
+    },
+    'apply-clef': function(el){
+      var clefType = el.dataset.clef;
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar){
+          if(selectedBarIds[bar.id]){ bar.clef = (bar.clef === clefType) ? null : clefType; }
+        });
+      });
+      selectedBarIds = {};
+      selectedNoteKeys = {};
+      render();
+      renderToolPalette();
+    },
+    'apply-barline': function(el){
+      var type = el.dataset.barline;
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar){
+          if(selectedBarIds[bar.id]){ bar.special = (bar.special === type) ? null : type; }
+        });
+      });
+      selectedBarIds = {};
+      selectedNoteKeys = {};
+      render();
+      renderToolPalette();
+    },
+    'apply-mark': function(){
+      var used = [];
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar){ if(bar.mark) used.push(bar.mark); });
+      });
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar){
+          if(!selectedBarIds[bar.id]) return;
+          if(bar.mark){
+            bar.mark = null;
+          } else {
+            var code = 65;
+            while(used.indexOf(String.fromCharCode(code)) !== -1){ code++; }
+            bar.mark = String.fromCharCode(code);
+            used.push(bar.mark);
+          }
+        });
+      });
+      selectedBarIds = {};
+      selectedNoteKeys = {};
+      render();
+      renderToolPalette();
+    },
+    'apply-repeat-sim': function(){
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar){
+          if(selectedBarIds[bar.id]){ bar.repeatSim = !bar.repeatSim; }
+        });
+      });
+      selectedBarIds = {};
+      selectedNoteKeys = {};
+      render();
+      renderToolPalette();
+    },
+    'staff-click': function(el, e){
+      var cell = el.closest('.bar-cell');
+      var res = findBar(cell.dataset.sectionId, cell.dataset.barId);
+      if(!res.bar) return;
+      var svg = el;
+      var pt = svg.createSVGPoint();
+      pt.x = e.clientX; pt.y = e.clientY;
+      var loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+      if(activeEraser && res.bar.clef && loc.x < 32){
+        res.bar.clef = null;
+        render();
+        return;
+      }
+      if(activeBarlineEraser && res.bar.special){
+        res.bar.special = null;
+        render();
+        return;
+      }
+      if(inputMode !== 'note') return;
+      var halfGap = 3.6, baseY = 72;
+      if(activeRest){
+        res.bar.notes.push({ isRest:true, step:6, acc:0, dur:activeDur, dotted:activeDot });
+        render();
+        return;
+      }
+      var step = Math.round((baseY - loc.y)/halfGap);
+      step = Math.max(0, Math.min(12, step));
+      res.bar.notes.push({ step:step, acc:activeAcc, dur:activeDur, dotted:activeDot, isRest:false });
+      render();
+    },
+    'play-bar': function(el){
+      var cell = el.closest('.bar-cell');
+      var res = findBar(cell.dataset.sectionId, cell.dataset.barId);
+      if(res.bar) playBar(res.bar);
+    },
+    'play-all': function(){ playSong(); },
+    'undo': function(){
+      clearTimeout(historyTimer);
+      commitHistory();
+      if(historyIndex > 0){
+        historyIndex--;
+        song = JSON.parse(history[historyIndex]);
+        selectedBarIds = {};
+      selectedNoteKeys = {};
+        render();
+        renderToolPalette();
+        updateUndoRedoButtons();
+      }
+    },
+    'redo': function(){
+      if(historyIndex < history.length - 1){
+        historyIndex++;
+        song = JSON.parse(history[historyIndex]);
+        selectedBarIds = {};
+      selectedNoteKeys = {};
+        render();
+        renderToolPalette();
+        updateUndoRedoButtons();
+      }
+    },
+    'export-json': function(){ exportJSON(); },
+    'import-json': function(){ document.getElementById('importFile').click(); },
+    'print': function(){ window.print(); }
+  };
+
+  var MUTATING_ACTIONS = ['add-section','del-section-sel','bars-add','bars-insert','bars-duplicate','bars-delete','bars-remove','apply-clef','apply-mark','staff-click'];
+  var suppressNextClick = false;
+
+  document.addEventListener('click', function(e){
+    if(suppressNextClick){
+      suppressNextClick = false;
+      if(e.target.closest('.note-g')) return;
+    }
+    if(activeTextTool && !e.target.closest('.annotation') && !e.target.closest('#toolPalette') && !e.target.closest('.toolbar')){
+      var page = document.querySelector('.sheet-page');
+      var rect = page.getBoundingClientRect();
+      var xPct = ((e.clientX - rect.left) / rect.width) * 100;
+      var yPct = ((e.clientY - rect.top) / rect.height) * 100;
+      xPct = Math.max(0, Math.min(98, xPct));
+      yPct = Math.max(0, Math.min(98, yPct));
+      var ann = { id: uid('ann'), xPct: xPct, yPct: yPct, text: '' };
+      song.annotations.push(ann);
+      render();
+      commitHistory();
+      var newEl = document.querySelector('.annotation[data-ann-id="' + ann.id + '"] .annotation-text');
+      if(newEl) newEl.focus();
+      return;
+    }
+    var actionEl = e.target.closest('[data-action]');
+    if(!actionEl) return;
+    var action = actionEl.dataset.action;
+    if(clickHandlers[action]) clickHandlers[action](actionEl, e);
+    if(MUTATING_ACTIONS.indexOf(action) !== -1) commitHistory();
+  });
+
+  // ---------------- Drag a note up/down to change its pitch ----------------
+  var noteDrag = null;
+
+  function noteStepFromEvent(sectionId, barId, clientX, clientY){
+    var cell = document.querySelector('.bar-cell[data-section-id="' + sectionId + '"][data-bar-id="' + barId + '"]');
+    if(!cell) return null;
+    var svg = cell.querySelector('svg.staff-svg');
+    if(!svg) return null;
+    var pt = svg.createSVGPoint();
+    pt.x = clientX; pt.y = clientY;
+    var loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+    var halfGap = 3.6, baseY = 72;
+    var step = Math.round((baseY - loc.y) / halfGap);
+    return Math.max(0, Math.min(12, step));
+  }
+
+  function startNoteDrag(target, clientX, clientY){
+    var noteEl = target.closest('.note-g');
+    if(!noteEl) return;
+    var cell = noteEl.closest('.bar-cell');
+    var res = findBar(cell.dataset.sectionId, cell.dataset.barId);
+    var idx = parseInt(noteEl.dataset.idx, 10);
+    if(!res.bar || !res.bar.notes[idx]) return;
+    noteDrag = {
+      sectionId: cell.dataset.sectionId,
+      barId: cell.dataset.barId,
+      idx: idx,
+      moved: false
+    };
+  }
+
+  function moveNoteDrag(clientX, clientY){
+    if(!noteDrag) return;
+    var res = findBar(noteDrag.sectionId, noteDrag.barId);
+    if(!res.bar || !res.bar.notes[noteDrag.idx]) return;
+    if(res.bar.notes[noteDrag.idx].isRest) return;
+    var step = noteStepFromEvent(noteDrag.sectionId, noteDrag.barId, clientX, clientY);
+    if(step===null) return;
+    if(res.bar.notes[noteDrag.idx].step !== step){
+      res.bar.notes[noteDrag.idx].step = step;
+      noteDrag.moved = true;
+      render();
+    }
+  }
+
+  function endNoteDrag(){
+    if(!noteDrag) return;
+    if(!noteDrag.moved){
+      if(activeEraser){
+        var res = findBar(noteDrag.sectionId, noteDrag.barId);
+        if(res.bar) res.bar.notes.splice(noteDrag.idx, 1);
+      } else {
+        // simple click, no drag: toggle selection of this note
+        var key = noteKey(noteDrag.sectionId, noteDrag.barId, noteDrag.idx);
+        if(selectedNoteKeys[key]) delete selectedNoteKeys[key];
+        else selectedNoteKeys[key] = true;
+      }
+      render();
+      renderToolPalette();
+    }
+    suppressNextClick = true;
+    noteDrag = null;
+    commitHistory();
+  }
+
+  document.addEventListener('mousedown', function(e){
+    if(activeTextTool) return;
+    if(e.target.closest('.note-g')){ startNoteDrag(e.target, e.clientX, e.clientY); return; }
+    if(e.target.closest('.annotation-handle')){ startAnnDrag(e.target, e.clientX, e.clientY); return; }
+    startBarDrag(e.target, e.clientX, e.clientY);
+  });
+  document.addEventListener('mousemove', function(e){
+    if(noteDrag) moveNoteDrag(e.clientX, e.clientY);
+    else if(annDrag) moveAnnDrag(e.clientX, e.clientY);
+    else if(barDrag) moveBarDrag(e.clientX, e.clientY);
+  });
+  document.addEventListener('mouseup', function(){
+    if(noteDrag) endNoteDrag();
+    if(annDrag) endAnnDrag();
+    if(barDrag) endBarDrag();
+  });
+
+  document.addEventListener('touchstart', function(e){
+    if(activeTextTool) return;
+    var t = e.touches[0];
+    if(e.target.closest('.note-g')){
+      startNoteDrag(e.target, t.clientX, t.clientY);
+      if(noteDrag) e.preventDefault();
+    } else if(e.target.closest('.annotation-handle')){
+      startAnnDrag(e.target, t.clientX, t.clientY);
+      if(annDrag) e.preventDefault();
+    } else {
+      startBarDrag(e.target, t.clientX, t.clientY);
+      if(barDrag) e.preventDefault();
+    }
+  }, {passive:false});
+  document.addEventListener('touchmove', function(e){
+    if(noteDrag){
+      var t = e.touches[0];
+      moveNoteDrag(t.clientX, t.clientY);
+      e.preventDefault();
+    } else if(annDrag){
+      var t3 = e.touches[0];
+      moveAnnDrag(t3.clientX, t3.clientY);
+      e.preventDefault();
+    } else if(barDrag){
+      var t2 = e.touches[0];
+      moveBarDrag(t2.clientX, t2.clientY);
+      e.preventDefault();
+    }
+  }, {passive:false});
+  document.addEventListener('touchend', function(){
+    if(noteDrag) endNoteDrag();
+    if(annDrag) endAnnDrag();
+    if(barDrag) endBarDrag();
+  });
+
+  // ---------------- Drag across multiple bars to select them all ----------------
+  var barDrag = null;
+
+  function startBarDrag(target, clientX, clientY){
+    if(target.closest('.chord-input, svg.staff-svg')) return;
+    var cell = target.closest('.bar-cell');
+    if(!cell) return;
+    var barId = cell.dataset.barId;
+    var paintValue = !selectedBarIds[barId];
+    if(paintValue) selectedBarIds[barId] = true; else delete selectedBarIds[barId];
+    barDrag = { paintValue: paintValue, lastBarId: barId };
+    render();
+    renderToolPalette();
+  }
+
+  function moveBarDrag(clientX, clientY){
+    if(!barDrag) return;
+    var el = document.elementFromPoint(clientX, clientY);
+    if(!el) return;
+    var cell = el.closest('.bar-cell');
+    if(!cell || cell.dataset.barId === barDrag.lastBarId) return;
+    var barId = cell.dataset.barId;
+    if(barDrag.paintValue) selectedBarIds[barId] = true; else delete selectedBarIds[barId];
+    barDrag.lastBarId = barId;
+    render();
+    renderToolPalette();
+  }
+
+  function endBarDrag(){
+    barDrag = null;
+  }
+
+  // ---------------- Drag a text annotation via its handle ----------------
+  var annDrag = null;
+
+  function startAnnDrag(target, clientX, clientY){
+    var handle = target.closest('.annotation-handle');
+    if(!handle) return;
+    var wrap = handle.closest('.annotation');
+    if(!wrap) return;
+    annDrag = { annId: wrap.dataset.annId };
+  }
+
+  function moveAnnDrag(clientX, clientY){
+    if(!annDrag) return;
+    var page = document.querySelector('.sheet-page');
+    var rect = page.getBoundingClientRect();
+    var xPct = Math.max(0, Math.min(98, ((clientX - rect.left) / rect.width) * 100));
+    var yPct = Math.max(0, Math.min(98, ((clientY - rect.top) / rect.height) * 100));
+    var ann = (song.annotations || []).filter(function(a){ return a.id === annDrag.annId; })[0];
+    if(!ann) return;
+    ann.xPct = xPct;
+    ann.yPct = yPct;
+    var wrap = document.querySelector('.annotation[data-ann-id="' + ann.id + '"]');
+    if(wrap){ wrap.style.left = xPct + '%'; wrap.style.top = yPct + '%'; }
+  }
+
+  function endAnnDrag(){
+    if(!annDrag) return;
+    annDrag = null;
+    saveSong();
+    commitHistory();
+  }
+
+  sheetEl.addEventListener('input', function(e){
+    var actionEl = e.target.closest('[data-action]');
+    if(!actionEl) return;
+    var action = actionEl.dataset.action;
+    if(action==='edit-chord'){
+      var cell = actionEl.closest('.bar-cell');
+      var res = findBar(cell.dataset.sectionId, cell.dataset.barId);
+      if(res.bar){
+        var val = actionEl.value;
+        if(val.length && /[a-g]/.test(val[0])){
+          var pos = actionEl.selectionStart;
+          val = val[0].toUpperCase() + val.slice(1);
+          actionEl.value = val;
+          try{ actionEl.setSelectionRange(pos, pos); }catch(err){}
+        }
+        res.bar.chord = val;
+        saveSong();
+        scheduleHistoryCommit();
+      }
+    } else if(action==='edit-chord2'){
+      var cellB = actionEl.closest('.bar-cell');
+      var resB = findBar(cellB.dataset.sectionId, cellB.dataset.barId);
+      if(resB.bar){
+        var valB = actionEl.value;
+        if(valB.length && /[a-g]/.test(valB[0])){
+          var posB = actionEl.selectionStart;
+          valB = valB[0].toUpperCase() + valB.slice(1);
+          actionEl.value = valB;
+          try{ actionEl.setSelectionRange(posB, posB); }catch(err){}
+        }
+        resB.bar.chord2 = valB;
+        saveSong();
+        scheduleHistoryCommit();
+      }
+    } else if(action==='edit-mark'){
+      var cell2 = actionEl.closest('.bar-cell');
+      var res2 = findBar(cell2.dataset.sectionId, cell2.dataset.barId);
+      if(res2.bar){
+        var v = actionEl.value.slice(0,2);
+        var pos = actionEl.selectionStart;
+        if(v.length) v = v[0].toUpperCase() + v.slice(1);
+        actionEl.value = v;
+        try{ actionEl.setSelectionRange(pos, pos); }catch(err){}
+        res2.bar.mark = v || null;
+        saveSong();
+        scheduleHistoryCommit();
+      }
+    }
+  });
+
+  titleInput.addEventListener('input', function(e){
+    song.title = e.target.value;
+    var pt = document.getElementById('printTitle');
+    if(pt) pt.value = song.title;
+    document.title = song.title || 'Sans titre';
+    saveSong();
+    scheduleHistoryCommit();
+  });
+  document.getElementById('printTitle').addEventListener('input', function(e){
+    song.title = e.target.value;
+    titleInput.value = song.title;
+    document.title = song.title || 'Sans titre';
+    saveSong();
+    scheduleHistoryCommit();
+  });
+  timeSigSel.addEventListener('change', function(e){ song.timeSig = e.target.value; saveSong(); commitHistory(); });
+  tempoInput.addEventListener('input', function(e){
+    song.tempo = parseInt(e.target.value,10) || 100;
+    updateTempoMark();
+    saveSong();
+    scheduleHistoryCommit();
+  });
+  document.getElementById('showTempoToggle').addEventListener('change', function(e){
+    song.showTempo = e.target.checked;
+    updateTempoMark();
+    saveSong();
+    commitHistory();
+  });
+
+  function buildDurIcon(dur){
+    var hollow = (dur==='ronde' || dur==='blanche');
+    var svg = '<svg viewBox="0 0 16 20" width="14" height="18" class="dur-icon">';
+    svg += '<ellipse cx="7" cy="15" rx="4" ry="3" transform="rotate(-18 7 15)" class="dur-notehead ' + (hollow?'hollow':'filled') + '" />';
+    if(dur !== 'ronde'){
+      svg += '<line x1="10.6" y1="15" x2="10.6" y2="2" class="dur-stem" />';
+      var flags = dur==='doubleCroche' ? 2 : (dur==='croche' ? 1 : 0);
+      for(var i=0;i<flags;i++){
+        var fy = 2 + i*5;
+        svg += '<path d="M 10.6 ' + fy + ' q 4 1.6 3.2 5.6" class="dur-flag" />';
+      }
+    }
+    svg += '</svg>';
+    return svg;
+  }
+
+  function buildBarlineIcon(type){
+    var svg = '<svg viewBox="0 0 18 20" width="14" height="18" class="dur-icon">';
+    if(type==='double'){
+      svg += '<line x1="7" y1="2" x2="7" y2="18" class="dur-bar-thin" />';
+      svg += '<line x1="11" y1="2" x2="11" y2="18" class="dur-bar-thin" />';
+    } else if(type==='final'){
+      svg += '<line x1="6" y1="2" x2="6" y2="18" class="dur-bar-thin" />';
+      svg += '<line x1="12" y1="2" x2="12" y2="18" class="dur-bar-thick" />';
+    } else if(type==='repeatStart'){
+      svg += '<line x1="4" y1="2" x2="4" y2="18" class="dur-bar-thick" />';
+      svg += '<line x1="8" y1="2" x2="8" y2="18" class="dur-bar-thin" />';
+      svg += '<circle cx="12" cy="8" r="1.3" class="dur-bar-dot" />';
+      svg += '<circle cx="12" cy="12" r="1.3" class="dur-bar-dot" />';
+    } else if(type==='repeatEnd'){
+      svg += '<circle cx="6" cy="8" r="1.3" class="dur-bar-dot" />';
+      svg += '<circle cx="6" cy="12" r="1.3" class="dur-bar-dot" />';
+      svg += '<line x1="10" y1="2" x2="10" y2="18" class="dur-bar-thin" />';
+      svg += '<line x1="14" y1="2" x2="14" y2="18" class="dur-bar-thick" />';
+    }
+    svg += '</svg>';
+    return svg;
+  }
+
+  function renderToolPalette(){
+    document.body.classList.toggle('eraser-mode', activeEraser);
+    document.body.classList.toggle('text-tool-mode', activeTextTool);
+    document.body.classList.toggle('input-mode-note', inputMode==='note');
+    document.body.classList.toggle('input-mode-chord', inputMode==='chord');
+    var durBtns = Object.keys(DUR_BEATS).map(function(d){
+      return '<button class="tool-btn' + (activeDur===d?' active':'') + '" data-action="set-dur" data-dur="' + d + '" title="' + d + '">' + buildDurIcon(d) + '</button>';
+    }).join('');
+    var accDefs = [['1','\u266F'], ['0','\u266E'], ['-1','\u266D']];
+    var accBtns = accDefs.map(function(pair){
+      return '<button class="tool-btn acc-btn' + (String(activeAcc)===pair[0]?' active':'') + '" data-action="set-acc" data-acc="' + pair[0] + '" title="alt\u00e9ration">' + pair[1] + '</button>';
+    }).join('');
+    var clefBtns = Object.keys(CLEF_GLYPH).map(function(c){
+      return '<button class="tool-btn" data-action="apply-clef" data-clef="' + c + '" title="R\u00e9server l\'espace pour une cl\u00e9 de ' + CLEF_LABEL[c] + ' (\u00e0 dessiner \u00e0 la main)">' + CLEF_LABEL[c] + '</button>';
+    }).join('');
+    var selCount = Object.keys(selectedBarIds).length;
+    var noteSelCount = Object.keys(selectedNoteKeys).length;
+    var barToolDefs = [['bars-add','+','Ajouter une mesure (\u00e0 la fin de la section s\u00e9lectionn\u00e9e)'], ['bars-insert','\u21B3','Ins\u00e9rer une mesure avant la s\u00e9lection'], ['bars-duplicate','D','Dupliquer la/les mesure(s) s\u00e9lectionn\u00e9e(s)'], ['bars-delete','\u2715','Vider le contenu de la s\u00e9lection (accord, notes, cl\u00e9, barre) sans retirer la mesure'], ['bars-remove','Retirer','Retirer d\u00e9finitivement la/les mesure(s) s\u00e9lectionn\u00e9e(s), avec son contenu'], ['bars-deselect','\u2205','Tout d\u00e9s\u00e9lectionner']];
+    var barToolBtns = barToolDefs.map(function(t){
+      var cls = 'tool-btn' + (t[0]==='bars-duplicate' ? ' eraser-btn' : '');
+      return '<button class="' + cls + '" data-action="' + t[0] + '" title="' + t[2] + '">' + t[1] + '</button>';
+    }).join('');
+    barToolBtns += '<button class="tool-btn" data-action="apply-repeat-sim" title="Indiquer que la mesure s\u00e9lectionn\u00e9e est identique \u00e0 la pr\u00e9c\u00e9dente"><svg viewBox="0 0 16 16" width="14" height="14" class="dur-icon"><line x1="4" y1="12" x2="12" y2="4" class="repeat-sim-slash" stroke-width="1.6"/><circle cx="5.5" cy="6" r="1.3" class="dur-bar-dot"/><circle cx="10.5" cy="10" r="1.3" class="dur-bar-dot"/></svg></button>';
+    var barlineDefs = [['double','2 barres'], ['repeatStart','Repr. d\u00e9but'], ['repeatEnd','Repr. fin'], ['final','Barre finale']];
+    var barlineBtns = barlineDefs.map(function(b){
+      return '<button class="tool-btn" data-action="apply-barline" data-barline="' + b[0] + '" title="' + b[1] + ' (appliquer/retirer sur la s\u00e9lection)">' + buildBarlineIcon(b[0]) + '</button>';
+    }).join('');
+    barlineBtns += '<button class="tool-btn eraser-btn' + (activeBarlineEraser?' active':'') + '" data-action="toggle-barline-eraser" title="Gomme : clique sur la port\u00e9e d\'une mesure pour retirer sa barre sp\u00e9ciale directement">\u2334</button>';
+    document.getElementById('toolPalette').innerHTML =
+      '<div class="tool-row">' +
+        '<label>Saisie</label><div class="tool-group">' +
+          '<button class="tool-btn' + (inputMode==='chord'?' active':'') + '" data-action="set-input-mode" data-mode="chord" title="Cliquer sur la port\u00e9e n\'ajoute pas de note ; seul le champ accord est cliquable">Accord</button>' +
+          '<button class="tool-btn' + (inputMode==='note'?' active':'') + '" data-action="set-input-mode" data-mode="note" title="Cliquer sur la port\u00e9e ajoute une note ; le champ accord n\'est pas cliquable">Note</button>' +
+        '</div>' +
+        '<label>Mesure' + (selCount ? ' (' + selCount + ')' : '') + '</label><div class="tool-group">' + barToolBtns + '</div>' +
+        '<label>Rep\u00e8re</label><div class="tool-group">' +
+          '<button class="tool-btn eraser-btn" data-action="apply-mark" title="Ajouter/retirer un rep\u00e8re de section (lettre) en haut \u00e0 gauche de la s\u00e9lection"><svg viewBox="0 0 16 16" width="14" height="14" class="dur-icon"><rect x="1" y="1" width="14" height="14" rx="1.5" class="mark-icon-box" /><text x="8" y="11.5" text-anchor="middle" class="mark-icon-text">A</text></svg></button>' +
+        '</div>' +
+        '<label>Cl\u00e9</label><div class="tool-group">' + clefBtns + '</div>' +
+        '<label>Barre</label><div class="tool-group">' + barlineBtns + '</div>' +
+      '</div>' +
+      '<div class="tool-row">' +
+        '<label>Note' + (noteSelCount ? ' (' + noteSelCount + ')' : '') + '</label><div class="tool-group">' + durBtns + '</div><div class="tool-group">' + accBtns + '</div>' +
+        '<div class="tool-group">' +
+          '<button class="tool-btn' + (activeDot?' active':'') + '" data-action="toggle-dot" title="Point d\'augmentation">\u2022</button>' +
+          '<button class="tool-btn' + (activeRest?' active':'') + '" data-action="toggle-rest" title="Silence : clique sur la port\u00e9e pour ins\u00e9rer un silence de la dur\u00e9e choisie au lieu d\'une note">Silence</button>' +
+        '</div>' +
+        '<div class="tool-group">' +
+          '<button class="tool-btn" data-action="notes-delete" title="Supprimer les notes s\u00e9lectionn\u00e9es">\u2715</button>' +
+          '<button class="tool-btn eraser-btn' + (activeEraser?' active':'') + '" data-action="toggle-eraser" title="Gomme : clique sur une note pour la supprimer directement">\u2334</button>' +
+        '</div>' +
+        '<label>Texte</label><div class="tool-group">' +
+          '<button class="tool-btn' + (activeTextTool?' active':'') + '" data-action="toggle-text-tool" title="Cliquer n\'importe o\u00f9 sur la partition pour ins\u00e9rer du texte">T+</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  renderToolPalette();
+  render();
+  updateUndoRedoButtons();
+})();
+</script>
+</body>
+</html>
