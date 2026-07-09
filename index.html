@@ -413,7 +413,7 @@
   .eraser-btn:hover{ background:#3A70BA; }
   .eraser-btn.active{ background:var(--redpencil); border-color:var(--redpencil); }
   .acc-btn{ font-size:20px; }
-  .clef-tool-btn{ display:inline-flex; align-items:center; justify-content:center; }
+  .clef-tool-btn{ display:inline-flex; align-items:center; justify-content:center; font-family:'Noto Music','Apple Symbols','Segoe UI Symbol',serif; font-size:18px; }
   .dur-icon{ display:block; }
   .dur-notehead.filled{ fill:currentColor; stroke:currentColor; }
   .dur-notehead.hollow{ fill:none; stroke:currentColor; stroke-width:1.3; }
@@ -735,7 +735,7 @@
     return { id: uid('sec'), name: name, bars: bars };
   }
   function defaultSong(){
-    return { title:'Sans titre', timeSig:'4/4', keySig:'C', tempo:100, sections:[defaultSection('Section 1')], annotations:[], showTempo:false, showTimeSig:true, showKeySig:true };
+    return { title:'Sans titre', timeSig:'4/4', keySig:'C', tempo:100, sections:[defaultSection('Section 1')], annotations:[], showTempo:false, showTimeSig:true, showKeySig:true, showClef:true };
   }
 
   function loadSong(){
@@ -762,6 +762,7 @@
     if(typeof song.showTempo !== 'boolean') song.showTempo = false;
     if(typeof song.showTimeSig !== 'boolean') song.showTimeSig = true;
     if(typeof song.showKeySig !== 'boolean') song.showKeySig = true;
+    if(typeof song.showClef !== 'boolean') song.showClef = true;
     if(!song.keySig) song.keySig = 'C';
     var seen = {};
     song.sections.forEach(function(sec){
@@ -852,7 +853,7 @@
   // Layout of the measure head: clef space, then key signature, then time signature.
   function barStartLayout(bar){
     var base = 8;
-    var x = base + (bar.clef ? 18 : 0);
+    var x = base + (song.showClef && bar.clef ? 18 : 0);
     var keyDraws = [];
     var ks = effectiveKeySig(bar.id);
     var count = KEY_COUNT[ks.sig] || 0;
@@ -1095,7 +1096,7 @@
     var rx = width;
 
     var layout = barStartLayout(bar);
-    if(bar.clef){
+    if(song.showClef && bar.clef){
       var clefSize = bar.clef==='sol' ? 47 : 42;
       svg += '<text x="10" y="' + (baseY - 4*halfGap + 3) + '" text-anchor="middle" class="clef-label" style="font-size:' + clefSize + 'px">' + CLEF_GLYPH[bar.clef] + '</text>';
     }
@@ -2212,6 +2213,13 @@
     render();
     commitHistory();
   });
+  document.getElementById('toolPalette').addEventListener('change', function(e){
+    if(e.target.classList.contains('show-clef-cb')){
+      song.showClef = e.target.checked;
+      render();
+      commitHistory();
+    }
+  });
 
   function buildDurIcon(dur){
     var hollow = (dur==='ronde' || dur==='blanche');
@@ -2296,7 +2304,7 @@
     }
     var clefBtns = Object.keys(CLEF_GLYPH).map(function(c){
       var active = (selClef === c) ? ' active' : '';
-      return '<button class="tool-btn' + active + '" data-action="apply-clef" data-clef="' + c + '" title="R\u00e9server l\'espace pour une cl\u00e9 de ' + CLEF_LABEL[c] + ' (\u00e0 dessiner \u00e0 la main)">' + CLEF_LABEL[c] + '</button>';
+      return '<button class="tool-btn clef-tool-btn' + active + '" data-action="apply-clef" data-clef="' + c + '" title="Cl\u00e9 de ' + CLEF_LABEL[c] + '">' + CLEF_GLYPH[c] + '</button>';
     }).join('');
     var selCount = Object.keys(selectedBarIds).length;
     var noteSelCount = Object.keys(selectedNoteKeys).length;
@@ -2322,6 +2330,7 @@
           '<button class="tool-btn eraser-btn" data-action="apply-mark" title="Ajouter/retirer un rep\u00e8re de section (lettre) en haut \u00e0 gauche de la s\u00e9lection"><svg viewBox="0 0 16 16" width="14" height="14" class="dur-icon"><rect x="1" y="1" width="14" height="14" rx="1.5" class="mark-icon-box" /><text x="8" y="11.5" text-anchor="middle" class="mark-icon-text">A</text></svg></button>' +
         '</div>' +
         '<label>Cl\u00e9</label><div class="tool-group">' + clefBtns + '</div>' +
+        '<label class="tempo-show-label"><input type="checkbox" class="show-clef-cb"' + (song.showClef?' checked':'') + ' /> Cl\u00e9</label>' +
         '<label>Barre</label><div class="tool-group">' + barlineBtns + '</div>' +
       '</div>' +
       '<div class="tool-row">' +
