@@ -83,7 +83,7 @@
   .toolbar label{
     font-family:var(--font-mono);
     font-size:11px;
-    color:#ffffff88;
+    color:#ffffff;
     text-transform:uppercase;
     letter-spacing:0.06em;
   }
@@ -373,6 +373,7 @@
   .triplet-bracket{ fill:none; stroke:var(--ink); stroke-width:1; }
   .triplet-num{ font-family:var(--font-mono); font-size:11px; font-style:italic; fill:var(--ink); }
   .time-sig-num{ font-family:var(--font-display); font-weight:700; font-size:19px; fill:var(--ink); }
+  .clef-label{ font-family:'Noto Music','Apple Symbols','Segoe UI Symbol',serif; font-weight:400; font-size:42px; fill:var(--ink); }
   .key-sig-acc{ font-size:15px; fill:var(--ink); }
   .note-g{ cursor:pointer; }
   .note-g:hover .notehead{ opacity:0.55; }
@@ -1083,7 +1084,7 @@
     // The 0.5cm gap between the chord label and the top staff line stays fixed.
     var cropTop = 14, viewH = 76 - cropTop;
     var svg = '<svg class="staff-svg" data-action="staff-click" viewBox="0 ' + cropTop + ' ' + width + ' ' + viewH + '" width="100%" height="' + viewH + '" style="overflow:visible">';
-    var lineX1 = bar.clef ? 32 : 0;
+    var lineX1 = 0;
     var lineX2 = width;
     LINE_IDX.forEach(function(i){
       var y = baseY - i*halfGap;
@@ -1094,6 +1095,10 @@
     var rx = width;
 
     var layout = barStartLayout(bar);
+    if(bar.clef){
+      var clefSize = bar.clef==='sol' ? 47 : 42;
+      svg += '<text x="10" y="' + (baseY - 4*halfGap + 3) + '" text-anchor="middle" class="clef-label" style="font-size:' + clefSize + 'px">' + CLEF_GLYPH[bar.clef] + '</text>';
+    }
     layout.keyDraws.forEach(function(kd){
       svg += '<text x="' + kd.x + '" y="' + (baseY - kd.step*halfGap + 5) + '" text-anchor="middle" class="key-sig-acc">' + kd.sym + '</text>';
     });
@@ -2267,8 +2272,31 @@
     var accBtns = accDefs.map(function(pair){
       return '<button class="tool-btn acc-btn' + (String(activeAcc)===pair[0]?' active':'') + '" data-action="set-acc" data-acc="' + pair[0] + '" title="alt\u00e9ration">' + pair[1] + '</button>';
     }).join('');
+    var selClef = null;
+    var selIds = Object.keys(selectedBarIds);
+    if(selIds.length > 0){
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar){
+          if(selectedBarIds[bar.id] && bar.clef) selClef = bar.clef;
+        });
+      });
+    }
+    if(!selClef){
+      // Find effective clef: walk all bars up to the first selected (or end), take the last clef seen
+      var effectiveClef = 'sol';
+      var found = false;
+      for(var si=0; si<song.sections.length && !found; si++){
+        for(var bi=0; bi<song.sections[si].bars.length && !found; bi++){
+          var b = song.sections[si].bars[bi];
+          if(b.clef) effectiveClef = b.clef;
+          if(selIds.length > 0 && selectedBarIds[b.id]) found = true;
+        }
+      }
+      selClef = effectiveClef;
+    }
     var clefBtns = Object.keys(CLEF_GLYPH).map(function(c){
-      return '<button class="tool-btn" data-action="apply-clef" data-clef="' + c + '" title="R\u00e9server l\'espace pour une cl\u00e9 de ' + CLEF_LABEL[c] + ' (\u00e0 dessiner \u00e0 la main)">' + CLEF_LABEL[c] + '</button>';
+      var active = (selClef === c) ? ' active' : '';
+      return '<button class="tool-btn' + active + '" data-action="apply-clef" data-clef="' + c + '" title="R\u00e9server l\'espace pour une cl\u00e9 de ' + CLEF_LABEL[c] + ' (\u00e0 dessiner \u00e0 la main)">' + CLEF_LABEL[c] + '</button>';
     }).join('');
     var selCount = Object.keys(selectedBarIds).length;
     var noteSelCount = Object.keys(selectedNoteKeys).length;
