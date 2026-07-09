@@ -270,9 +270,9 @@
     cursor:pointer;
     border-radius:4px;
   }
+  .bar-cell.bar-full-flash{ background:#A23B3455 !important; transition:background 0.1s; }
   .bar-cell.selected{
     background:#A23B342A;
-    box-shadow:0 0 0 3px var(--redpencil) inset;
   }
 
   .bar-top{
@@ -324,7 +324,7 @@
 
   .chord-input{
     position:absolute;
-    top:2px;
+    top:18px;
     left:8px;
     right:8px;
     width:auto;
@@ -346,7 +346,7 @@
   .chord-input:focus{ outline:none; border-bottom:1px solid var(--redpencil); }
 
   .bar-cell.chord-inside .chord-input{
-    top:28px;
+    top:44px;
   }
 
   /* ---------- Staff (always visible, like real manuscript paper) ---------- */
@@ -366,9 +366,14 @@
   .beam{ stroke:var(--ink); stroke-width:2.2; stroke-linecap:round; }
   .acc-sym{ font-size:14px; fill:var(--ink); }
   .rest-block{ fill:var(--ink); stroke:none; }
-  .rest-stroke{ fill:none; stroke:var(--ink); stroke-width:1.4; stroke-linecap:round; }
+  .rest-stroke{ fill:none; stroke:var(--ink); stroke-width:1.8; stroke-linecap:round; }
+  .rest-hook{ fill:none; stroke:var(--ink); stroke-width:1.8; stroke-linecap:round; }
   .rest-dot{ fill:var(--ink); stroke:none; }
   .aug-dot{ fill:var(--ink); stroke:none; }
+  .triplet-bracket{ fill:none; stroke:var(--ink); stroke-width:1; }
+  .triplet-num{ font-family:var(--font-mono); font-size:11px; font-style:italic; fill:var(--ink); }
+  .time-sig-num{ font-family:var(--font-display); font-weight:700; font-size:19px; fill:var(--ink); }
+  .key-sig-acc{ font-size:15px; fill:var(--ink); }
   .note-g{ cursor:pointer; }
   .note-g:hover .notehead{ opacity:0.55; }
   .eraser-mode .note-g{ cursor:not-allowed; }
@@ -398,8 +403,11 @@
     background:var(--redpencil);
     border-color:var(--redpencil);
   }
-  .tool-btn:hover{ background:#ffffff22; }
-  .tool-btn:focus-visible{ outline:2px solid var(--redpencil); outline-offset:1px; }
+  .mode-btn.pressed{
+    background:var(--redpencil) !important;
+    border-color:var(--redpencil) !important;
+  }
+  .tool-btn:focus-visible{ outline:none; }
   .eraser-btn{ background:#2E5FA3; border-color:#2E5FA3; color:#fff; }
   .eraser-btn:hover{ background:#3A70BA; }
   .eraser-btn.active{ background:var(--redpencil); border-color:var(--redpencil); }
@@ -457,7 +465,7 @@
     </svg>
     <input id="songTitle" placeholder="Titre de la chanson" />
     <div class="toolbar-group">
-      <label for="timeSig">Mesure</label>
+      <label for="timeSig">Signature</label>
       <select id="timeSig">
         <option value="2/2">2/2</option>
         <option value="2/4">2/4</option>
@@ -470,6 +478,51 @@
         <option value="7/8">7/8</option>
         <option value="9/8">9/8</option>
         <option value="11/8">11/8</option>
+      </select>
+      <button class="tool-btn eraser-btn mode-btn" data-action="apply-timesig" title="Appliquer le chiffrage choisi à la mesure sélectionnée ; recliquer retire le changement">M</button>
+      <label class="tempo-show-label"><input type="checkbox" id="showTimeSigToggle" checked /> Chiffrage</label>
+    </div>
+    <div class="toolbar-group">
+      <label for="keySig">Tonalité</label>
+      <select id="keySig">
+        <option value="C" selected>Do</option>
+        <option value="G">Sol (1♯)</option>
+        <option value="D">Ré (2♯)</option>
+        <option value="A">La (3♯)</option>
+        <option value="E">Mi (4♯)</option>
+        <option value="B">Si (5♯)</option>
+        <option value="F#">Fa♯ (6♯)</option>
+        <option value="C#">Do♯ (7♯)</option>
+        <option value="F">Fa (1♭)</option>
+        <option value="Bb">Si♭ (2♭)</option>
+        <option value="Eb">Mi♭ (3♭)</option>
+        <option value="Ab">La♭ (4♭)</option>
+        <option value="Db">Ré♭ (5♭)</option>
+        <option value="Gb">Sol♭ (6♭)</option>
+        <option value="Cb">Do♭ (7♭)</option>
+      </select>
+      <button class="tool-btn eraser-btn mode-btn" data-action="apply-keysig" title="Appliquer l'armure choisie à la mesure sélectionnée ; recliquer retire le changement">A</button>
+      <label class="tempo-show-label"><input type="checkbox" id="showKeySigToggle" checked /> Armure</label>
+    </div>
+    <div class="toolbar-group">
+      <label for="transposeTo">Transposition</label>
+      <select id="transposeTo">
+        <option value="" selected>—</option>
+        <option value="C">Do</option>
+        <option value="G">Sol (1♯)</option>
+        <option value="D">Ré (2♯)</option>
+        <option value="A">La (3♯)</option>
+        <option value="E">Mi (4♯)</option>
+        <option value="B">Si (5♯)</option>
+        <option value="F#">Fa♯ (6♯)</option>
+        <option value="C#">Do♯ (7♯)</option>
+        <option value="F">Fa (1♭)</option>
+        <option value="Bb">Si♭ (2♭)</option>
+        <option value="Eb">Mi♭ (3♭)</option>
+        <option value="Ab">La♭ (4♭)</option>
+        <option value="Db">Ré♭ (5♭)</option>
+        <option value="Gb">Sol♭ (6♭)</option>
+        <option value="Cb">Do♭ (7♭)</option>
       </select>
     </div>
     <div class="toolbar-group">
@@ -512,22 +565,164 @@
     {n:'C',o:5},{n:'D',o:5},{n:'E',o:5},{n:'F',o:5},{n:'G',o:5},{n:'A',o:5}
   ];
   var LINE_IDX = [2,4,6,8,10]; // E4 G4 B4 D5 F5
-  var DUR_BEATS = {ronde:4, blanche:2, noire:1, croche:0.5, doubleCroche:0.25};
-  var DUR_LABEL = {ronde:'\uD834\uDD5D', blanche:'\uD834\uDD5E', noire:'\u2669', croche:'\u266A', doubleCroche:'\u266C'};
+  var DUR_BEATS = {ronde:4, blanche:2, noire:1, croche:0.5, doubleCroche:0.25, tripleCroche:0.125};
+
+  function noteBeats(note){
+    var b = DUR_BEATS[note.dur] || 0;
+    if(note.dotted) b *= 1.5;
+    if(note.triplet) b *= (2/3);
+    return b;
+  }
+
+  function capacityOf(timeSig){
+    var parts = String(timeSig).split('/');
+    var num = parseInt(parts[0], 10) || 4;
+    var den = parseInt(parts[1], 10) || 4;
+    return num * (4 / den);
+  }
+
+  // Effective time signature for a bar, walking bars in order and applying per-bar overrides.
+  // Returns { sig, changed } where changed is true if this bar introduces a new signature.
+  function effectiveTimeSig(barId){
+    var current = song.timeSig;
+    var result = { sig: current, changed: false, isFirst: false };
+    var first = true;
+    for(var s=0; s<song.sections.length; s++){
+      var bars = song.sections[s].bars;
+      for(var b=0; b<bars.length; b++){
+        var bar = bars[b];
+        var changedHere = false;
+        if(bar.timeSig && bar.timeSig !== current){ current = bar.timeSig; changedHere = true; }
+        if(bar.id === barId){
+          return { sig: current, changed: changedHere || first, isFirst: first };
+        }
+        first = false;
+      }
+    }
+    return result;
+  }
+
+  function effectiveKeySig(barId){
+    var current = song.keySig || 'C';
+    var result = { sig: current, changed: false };
+    var first = true;
+    for(var s=0; s<song.sections.length; s++){
+      var bars = song.sections[s].bars;
+      for(var b=0; b<bars.length; b++){
+        var bar = bars[b];
+        var changedHere = false;
+        if(bar.keySig && bar.keySig !== current){ current = bar.keySig; changedHere = true; }
+        if(bar.id === barId){
+          return { sig: current, changed: changedHere || first };
+        }
+        first = false;
+      }
+    }
+    return result;
+  }
+
+  function measureCapacity(bar){
+    if(bar && bar.id){ return capacityOf(effectiveTimeSig(bar.id).sig); }
+    return capacityOf(song.timeSig);
+  }
+
+  function barFilledBeats(bar){
+    var total = 0;
+    bar.notes.forEach(function(n){ total += noteBeats(n); });
+    return total;
+  }
+  var DUR_LABEL = {ronde:'\uD834\uDD5D', blanche:'\uD834\uDD5E', noire:'\u2669', croche:'\u266A', doubleCroche:'\u266C', tripleCroche:'\u266C'};
   var CLEF_GLYPH = {sol:'\uD834\uDD1E\uFE0E', fa:'\uD834\uDD22\uFE0E', ut:'\uD834\uDD21\uFE0E'};
   var CLEF_LABEL = {sol:'Sol', fa:'Fa', ut:'Ut'};
+
+  // Key signatures: signed count (+ = sharps, - = flats)
+  var KEY_LIST = [['C','Do'],['G','Sol'],['D','R\u00e9'],['A','La'],['E','Mi'],['B','Si'],['F#','Fa\u266F'],['C#','Do\u266F'],['F','Fa'],['Bb','Si\u266D'],['Eb','Mi\u266D'],['Ab','La\u266D'],['Db','R\u00e9\u266D'],['Gb','Sol\u266D'],['Cb','Do\u266D']];
+  var KEY_COUNT = {C:0,G:1,D:2,A:3,E:4,B:5,'F#':6,'C#':7,F:-1,Bb:-2,Eb:-3,Ab:-4,Db:-5,Gb:-6,Cb:-7};
+  // Staff step positions (step 2 = E4 bottom line) for treble clef
+  var SHARP_STEPS = [10,7,11,8,5,9,6]; // F# C# G# D# A# E# B#
+  var FLAT_STEPS = [6,9,5,8,4,7,3];    // Bb Eb Ab Db Gb Cb Fb
+  function clefOffsetSteps(clef){
+    if(clef==='fa') return -2;
+    if(clef==='ut') return -1;
+    return 0; // sol or none
+  }
+
+  // ---------------- Transposition ----------------
+  var KEY_PC = {C:0,G:7,D:2,A:9,E:4,B:11,'F#':6,'C#':1,F:5,Bb:10,Eb:3,Ab:8,Db:1,Gb:6,Cb:11};
+  var LETTER_IDX = {C:0,D:1,E:2,F:3,G:4,A:5,B:6};
+  var NOTE_PC = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+  var SHARP_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  var FLAT_NAMES  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+
+  function keyInterval(oldKey, newKey){
+    var semi = ((KEY_PC[newKey] - KEY_PC[oldKey]) % 12 + 12) % 12;
+    if(semi > 6) semi -= 12;
+    var diat = ((LETTER_IDX[newKey[0]] - LETTER_IDX[oldKey[0]]) % 7 + 7) % 7;
+    if(semi < 0) diat -= 7;
+    if(semi === 0) diat = 0;
+    return { semi: semi, diat: diat };
+  }
+
+  function transposeChordText(text, semi, preferFlats){
+    if(!text) return text;
+    var names = preferFlats ? FLAT_NAMES : SHARP_NAMES;
+    return String(text).replace(/([A-G])(#|b|\u266F|\u266D)?/g, function(m, L, a){
+      var pc = NOTE_PC[L] + (a==='#'||a==='\u266F' ? 1 : (a==='b'||a==='\u266D' ? -1 : 0));
+      pc = ((pc + semi) % 12 + 12) % 12;
+      return names[pc];
+    });
+  }
+
+  function transposeBar(bar, oldKey, newKey){
+    var iv = keyInterval(oldKey, newKey);
+    if(iv.semi === 0 && iv.diat === 0) return;
+    var preferFlats = (KEY_COUNT[newKey] || 0) < 0;
+    bar.notes.forEach(function(n){
+      if(n.isRest) return;
+      n.step += iv.diat;
+      while(n.step > 12) n.step -= 7;
+      while(n.step < 0) n.step += 7;
+    });
+    bar.chord = transposeChordText(bar.chord, iv.semi, preferFlats);
+    bar.chord2 = transposeChordText(bar.chord2, iv.semi, preferFlats);
+  }
+
+  // Given a key and an interval {semi}, return the key a that interval away,
+  // choosing among the 15 standard key signatures by pitch class.
+  var PC_TO_KEY_SHARP = {0:'C',7:'G',2:'D',9:'A',4:'E',11:'B',6:'F#',1:'C#'};
+  var PC_TO_KEY_FLAT  = {0:'C',5:'F',10:'Bb',3:'Eb',8:'Ab',1:'Db',6:'Gb',11:'Cb'};
+  function keyByInterval(key, iv){
+    var pc = ((KEY_PC[key] + iv.semi) % 12 + 12) % 12;
+    var wasFlat = (KEY_COUNT[key] || 0) < 0;
+    if(wasFlat && PC_TO_KEY_FLAT[pc]) return PC_TO_KEY_FLAT[pc];
+    if(!wasFlat && PC_TO_KEY_SHARP[pc]) return PC_TO_KEY_SHARP[pc];
+    return PC_TO_KEY_SHARP[pc] || PC_TO_KEY_FLAT[pc] || key;
+  }
+
+  function captureEffectiveKeys(){
+    var map = {};
+    song.sections.forEach(function(sec){
+      sec.bars.forEach(function(bar){
+        map[bar.id] = effectiveKeySig(bar.id).sig;
+      });
+    });
+    return map;
+  }
 
   var uidCounter = 1;
   function uid(prefix){ return prefix + (uidCounter++) + '_' + Date.now().toString(36).slice(-4); }
 
   function defaultBar(){
-    return { id: uid('bar'), chord:'', chord2:'', clef:null, notes:[], mark:null, repeatSim:false };
+    return { id: uid('bar'), chord:'', chord2:'', clef:null, notes:[], mark:null, repeatSim:false, specialLeft:null, specialRight:null, timeSig:null, keySig:null };
   }
   var activeDur = 'noire';
   var activeAcc = 0;
   var activeDot = false;
+  var activeTriplet = false;
   var activeRest = false;
   var inputMode = 'chord';
+  var tempModeBeforeCtrl = null;
+  var eraserBeforeAlt = null;
   var activeEraser = false;
   var activeTextTool = false;
   var activeBarlineEraser = false;
@@ -539,7 +734,7 @@
     return { id: uid('sec'), name: name, bars: bars };
   }
   function defaultSong(){
-    return { title:'Sans titre', timeSig:'4/4', tempo:100, sections:[defaultSection('Section 1')], annotations:[], showTempo:false };
+    return { title:'Sans titre', timeSig:'4/4', keySig:'C', tempo:100, sections:[defaultSection('Section 1')], annotations:[], showTempo:false, showTimeSig:true, showKeySig:true };
   }
 
   function loadSong(){
@@ -564,6 +759,9 @@
   function ensureUniqueIds(){
     if(!Array.isArray(song.annotations)) song.annotations = [];
     if(typeof song.showTempo !== 'boolean') song.showTempo = false;
+    if(typeof song.showTimeSig !== 'boolean') song.showTimeSig = true;
+    if(typeof song.showKeySig !== 'boolean') song.showKeySig = true;
+    if(!song.keySig) song.keySig = 'C';
     var seen = {};
     song.sections.forEach(function(sec){
       if(!sec.id || seen[sec.id]){ sec.id = uid('sec'); }
@@ -571,6 +769,15 @@
       sec.bars.forEach(function(bar){
         if(!bar.id || seen[bar.id]){ bar.id = uid('bar'); }
         seen[bar.id] = true;
+        if(bar.special !== undefined){
+          if(bar.special === 'repeatStart') bar.specialLeft = 'repeatStart';
+          else if(bar.special) bar.specialRight = bar.special;
+          delete bar.special;
+        }
+        if(bar.specialLeft === undefined) bar.specialLeft = null;
+        if(bar.specialRight === undefined) bar.specialRight = null;
+        if(bar.timeSig === undefined) bar.timeSig = null;
+        if(bar.keySig === undefined) bar.keySig = null;
       });
     });
     saveSong();
@@ -633,6 +840,103 @@
     return {sec:sec, bar:bar};
   }
 
+  function insertNoteSorted(bar, note){
+    var i = 0;
+    while(i < bar.notes.length && (bar.notes[i].xPct||0) <= note.xPct) i++;
+    bar.notes.splice(i, 0, note);
+  }
+
+  var DUR_SLOTS = {ronde:1, blanche:2, noire:4, croche:8, doubleCroche:16};
+
+  // Layout of the measure head: clef space, then key signature, then time signature.
+  function barStartLayout(bar){
+    var base = 8;
+    var x = base + (bar.clef ? 18 : 0);
+    var keyDraws = [];
+    var ks = effectiveKeySig(bar.id);
+    var count = KEY_COUNT[ks.sig] || 0;
+    if(song.showKeySig && ks.changed && count !== 0){
+      var steps = count > 0 ? SHARP_STEPS : FLAT_STEPS;
+      var sym = count > 0 ? '\u266F' : '\u266D';
+      var off = clefOffsetSteps(bar.clef);
+      var nAcc = Math.abs(count);
+      for(var i=0;i<nAcc;i++){
+        keyDraws.push({ x: x + 2 + i*5, step: steps[i] + off, sym: sym });
+      }
+      x += 2 + nAcc*5 + 3;
+    }
+    var timeX = null, timeSig = null;
+    var ts = effectiveTimeSig(bar.id);
+    if(song.showTimeSig && ts.changed){
+      timeX = x + 5;
+      timeSig = ts.sig;
+      x += 13;
+    }
+    return { noteStart: x, keyDraws: keyDraws, timeX: timeX, timeSig: timeSig };
+  }
+
+  function barLeftMargin(bar){
+    return barStartLayout(bar).noteStart;
+  }
+
+  function xPctFromLoc(bar, locX){
+    var width = 260, rightM = 10;
+    var leftM = barLeftMargin(bar);
+    var noteAreaW = width - leftM - rightM;
+    var rawPct = (locX - leftM) / noteAreaW;
+    rawPct = Math.max(0, Math.min(1, rawPct));
+    var parts = String(effectiveTimeSig(bar.id).sig).split('/');
+    var num = parseInt(parts[0], 10) || 4;
+    var GRID_SLOTS = num;
+    return Math.round(rawPct * GRID_SLOTS) / GRID_SLOTS;
+  }
+
+  function handleStaffInteraction(svg, clientX, clientY, forceNoteMode){
+    var cell = svg.closest('.bar-cell');
+    if(!cell) return;
+    var res = findBar(cell.dataset.sectionId, cell.dataset.barId);
+    if(!res.bar) return;
+    var pt = svg.createSVGPoint();
+    pt.x = clientX; pt.y = clientY;
+    var loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+    if(!forceNoteMode && activeEraser && res.bar.clef && loc.x < 32){
+      res.bar.clef = null;
+      render();
+      return;
+    }
+    if(!forceNoteMode && activeBarlineEraser && (res.bar.specialLeft || res.bar.specialRight)){
+      if(loc.x < 130){ res.bar.specialLeft = null; } else { res.bar.specialRight = null; }
+      render();
+      return;
+    }
+    if(!forceNoteMode && inputMode !== 'note') return;
+    var halfGap = 3.6, baseY = 72;
+    var xPct = xPctFromLoc(res.bar, loc.x);
+    var candidate = { dur:activeDur, dotted:activeDot, triplet:activeTriplet };
+    var EPS = 0.001;
+    if(barFilledBeats(res.bar) + noteBeats(candidate) > measureCapacity(res.bar) + EPS){
+      flashBarFull(cell);
+      return;
+    }
+    if(activeRest){
+      insertNoteSorted(res.bar, { isRest:true, step:6, acc:0, dur:activeDur, dotted:activeDot, triplet:activeTriplet, xPct:xPct });
+      render();
+      commitHistory();
+      return;
+    }
+    var step = Math.round((baseY - loc.y)/halfGap);
+    step = Math.max(0, Math.min(12, step));
+    insertNoteSorted(res.bar, { step:step, acc:activeAcc, dur:activeDur, dotted:activeDot, triplet:activeTriplet, isRest:false, xPct:xPct });
+    render();
+    commitHistory();
+  }
+
+  function flashBarFull(cell){
+    if(!cell) return;
+    cell.classList.add('bar-full-flash');
+    setTimeout(function(){ cell.classList.remove('bar-full-flash'); }, 300);
+  }
+
   function escapeHtml(str){
     return String(str==null?'':str).replace(/[&<>"']/g, function(c){
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
@@ -643,6 +947,7 @@
   var sheetEl = document.getElementById('sheet');
   var titleInput = document.getElementById('songTitle');
   var timeSigSel = document.getElementById('timeSig');
+  var keySigSel = document.getElementById('keySig');
   var tempoInput = document.getElementById('tempo');
 
   function render(){
@@ -654,6 +959,11 @@
     if(printTitleEl) printTitleEl.value = song.title || '';
     var showTempoEl = document.getElementById('showTempoToggle');
     if(showTempoEl) showTempoEl.checked = !!song.showTempo;
+    var showTimeSigEl = document.getElementById('showTimeSigToggle');
+    if(showTimeSigEl) showTimeSigEl.checked = !!song.showTimeSig;
+    if(keySigSel) keySigSel.value = getDisplayKeySig();
+    var showKeySigEl = document.getElementById('showKeySigToggle');
+    if(showKeySigEl) showKeySigEl.checked = !!song.showKeySig;
     updateTempoMark();
     sheetEl.innerHTML = '';
     if(song.sections.length===0){
@@ -749,14 +1059,18 @@
     cell.dataset.sectionId = sec.id;
     cell.dataset.barId = bar.id;
     cell.dataset.action = 'select-bar';
-    var chord1Left = (!hasNotes && bar.clef) ? ' style="left:36px"' : '';
+    var layout = barStartLayout(bar);
+    var chordLeftPx = Math.round(layout.noteStart * 100 / 260);
+    var chord1Style = ' style="left:' + chordLeftPx + '%"';
+    var chord2Left = Math.max(52, chordLeftPx + (100 - chordLeftPx) / 2);
+    var chord2Style = ' style="left:' + chord2Left + '%"';
     var markHtml = bar.mark
       ? '<input class="section-mark" data-action="edit-mark" maxlength="2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="' + escapeHtml(bar.mark) + '" />'
       : '';
     var html =
       markHtml +
-      '<input class="chord-input chord-input-1" data-action="edit-chord" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"' + chord1Left + ' value="' + escapeHtml(bar.chord) + '" placeholder="" />' +
-      '<input class="chord-input chord-input-2" data-action="edit-chord2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="' + escapeHtml(bar.chord2 || '') + '" placeholder="" />' +
+      '<input class="chord-input chord-input-1" data-action="edit-chord" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"' + chord1Style + ' value="' + escapeHtml(bar.chord) + '" placeholder="" />' +
+      '<input class="chord-input chord-input-2" data-action="edit-chord2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"' + chord2Style + ' value="' + escapeHtml(bar.chord2 || '') + '" placeholder="" />' +
       buildStaffSVG(bar, isFirst, isLast, isGroupEnd, sec.id);
     cell.innerHTML = html;
     return cell;
@@ -767,8 +1081,8 @@
     // Compact sizing: targets ~19mm per staff row (chord + staff), so that
     // 14 rows fit the usable height of an A4 page by default.
     // The 0.5cm gap between the chord label and the top staff line stays fixed.
-    var cropTop = 29, viewH = 76 - cropTop;
-    var svg = '<svg class="staff-svg" data-action="staff-click" viewBox="0 ' + cropTop + ' ' + width + ' ' + viewH + '" width="100%" height="' + viewH + '">';
+    var cropTop = 14, viewH = 76 - cropTop;
+    var svg = '<svg class="staff-svg" data-action="staff-click" viewBox="0 ' + cropTop + ' ' + width + ' ' + viewH + '" width="100%" height="' + viewH + '" style="overflow:visible">';
     var lineX1 = bar.clef ? 32 : 0;
     var lineX2 = width;
     LINE_IDX.forEach(function(i){
@@ -778,7 +1092,17 @@
     var topY = baseY - 10*halfGap, botY = baseY - 2*halfGap;
     var midY = baseY - 6*halfGap;
     var rx = width;
-    if(bar.special === 'repeatStart'){
+
+    var layout = barStartLayout(bar);
+    layout.keyDraws.forEach(function(kd){
+      svg += '<text x="' + kd.x + '" y="' + (baseY - kd.step*halfGap + 5) + '" text-anchor="middle" class="key-sig-acc">' + kd.sym + '</text>';
+    });
+    if(layout.timeX !== null){
+      var tsParts = String(layout.timeSig).split('/');
+      svg += '<text x="' + layout.timeX + '" y="' + (baseY - 7*halfGap + 4) + '" text-anchor="middle" class="time-sig-num">' + tsParts[0] + '</text>';
+      svg += '<text x="' + layout.timeX + '" y="' + (baseY - 4*halfGap + 4) + '" text-anchor="middle" class="time-sig-num">' + tsParts[1] + '</text>';
+    }
+    if(bar.specialLeft === 'repeatStart'){
       svg += '<line x1="3" y1="' + topY + '" x2="3" y2="' + botY + '" class="barline-bold" />';
       svg += '<path d="M 3 ' + topY + ' q 2.5 -4 6 -6" class="barline-tail" />';
       svg += '<path d="M 3 ' + botY + ' q 2.5 4 6 6" class="barline-tail" />';
@@ -786,13 +1110,13 @@
       svg += '<circle cx="10.5" cy="' + (midY-4) + '" r="1.3" class="repeat-dot" />';
       svg += '<circle cx="10.5" cy="' + (midY+4) + '" r="1.3" class="repeat-dot" />';
     }
-    if(bar.special === 'final'){
+    if(bar.specialRight === 'final'){
       svg += '<line x1="' + (rx-6) + '" y1="' + topY + '" x2="' + (rx-6) + '" y2="' + botY + '" class="barline" />';
       svg += '<line x1="' + rx + '" y1="' + topY + '" x2="' + rx + '" y2="' + botY + '" class="barline-final" />';
-    } else if(bar.special === 'double'){
+    } else if(bar.specialRight === 'double'){
       svg += '<line x1="' + (rx-4) + '" y1="' + topY + '" x2="' + (rx-4) + '" y2="' + botY + '" class="barline" />';
       svg += '<line x1="' + rx + '" y1="' + topY + '" x2="' + rx + '" y2="' + botY + '" class="barline" />';
-    } else if(bar.special === 'repeatEnd'){
+    } else if(bar.specialRight === 'repeatEnd'){
       svg += '<circle cx="' + (rx-10.5) + '" cy="' + (midY-4) + '" r="1.3" class="repeat-dot" />';
       svg += '<circle cx="' + (rx-10.5) + '" cy="' + (midY+4) + '" r="1.3" class="repeat-dot" />';
       svg += '<line x1="' + (rx-7) + '" y1="' + topY + '" x2="' + (rx-7) + '" y2="' + botY + '" class="barline" />';
@@ -813,20 +1137,43 @@
     }
 
     var notes = bar.notes;
-    var leftM = bar.clef ? 26 : 8, rightM = 10;
+    var leftM = barLeftMargin(bar), rightM = 10;
     var n = notes.length;
-    var spacing = n>0 ? (width-leftM-rightM)/n : 0;
+    var noteAreaW = width - leftM - rightM;
+    var cap = measureCapacity(bar);
+    var cumBefore = [];
+    var acc = 0;
+    for(var ci=0; ci<n; ci++){
+      cumBefore[ci] = acc;
+      acc += noteBeats(notes[ci]);
+    }
+    var totalBeats = acc;
+    var spacing = n>0 ? noteAreaW/n : 0;
+    function noteX(idx){
+      var note = notes[idx];
+      var denom = cap > 0 ? cap : (totalBeats || 1);
+      // center of the note's rhythmic slot
+      var startFrac = cumBefore[idx] / denom;
+      var midFrac = (cumBefore[idx] + noteBeats(note)/2) / denom;
+      return leftM + midFrac * noteAreaW;
+    }
 
     // Group consecutive notes of the same beam-able duration (croche/doubleCroche)
     // so they share a single beam instead of individual flags.
     var groups = [];
+    function beatIndex(idx){ return Math.floor(cumBefore[idx] + 1e-6); }
+    function isBeamable(idx){
+      var d = notes[idx].dur;
+      return !notes[idx].isRest && (d==='croche' || d==='doubleCroche' || d==='tripleCroche');
+    }
     var gi = 0;
     while(gi < notes.length){
-      var gd = notes[gi].dur;
-      if(!notes[gi].isRest && (gd==='croche' || gd==='doubleCroche')){
+      if(isBeamable(gi)){
         var gj = gi;
-        while(gj+1 < notes.length && notes[gj+1].dur===gd){ gj++; }
-        if(gj > gi){ groups.push({start:gi, end:gj, dur:gd}); }
+        while(gj+1 < notes.length
+              && isBeamable(gj+1)
+              && beatIndex(gj+1)===beatIndex(gi)){ gj++; }
+        if(gj > gi){ groups.push({start:gi, end:gj}); }
         gi = gj+1;
       } else { gi++; }
     }
@@ -847,30 +1194,50 @@
       g.beamY = g.stemDown ? extremeY+18 : extremeY-18;
     });
 
+    var tripletGroups = [];
+    var ti = 0;
+    while(ti < notes.length){
+      if(notes[ti].triplet){
+        var tj = ti;
+        while(tj+1 < notes.length && notes[tj+1].triplet){ tj++; }
+        var runStart = ti, runEnd = tj;
+        while(runStart <= runEnd){
+          var rem = runEnd - runStart + 1;
+          var chunk = Math.min(3, rem);
+          if(chunk === 3){ tripletGroups.push({start:runStart, end:runStart+2}); }
+          runStart += chunk;
+        }
+        ti = tj+1;
+      } else { ti++; }
+    }
+
     var midY = baseY - 6*halfGap;
     var restLineY = baseY - 8*halfGap;
 
     notes.forEach(function(note, i){
-      var x = leftM + spacing*(i+0.5);
+      var x = noteX(i);
       var selCls = selectedNoteKeys[noteKey(sectionId, bar.id, i)] ? ' selected' : '';
       svg += '<g class="note-g' + selCls + '" data-action="del-note" data-idx="' + i + '">';
 
       if(note.isRest){
         if(note.dur==='ronde'){
-          svg += '<rect x="' + (x-3) + '" y="' + restLineY + '" width="6" height="2.6" class="rest-block" />';
+          svg += '<rect x="' + (x-6) + '" y="' + (restLineY-1) + '" width="12" height="5.2" class="rest-block" />';
         } else if(note.dur==='blanche'){
-          svg += '<rect x="' + (x-3) + '" y="' + (midY-2.6) + '" width="6" height="2.6" class="rest-block" />';
+          svg += '<rect x="' + (x-6) + '" y="' + (midY-5.2) + '" width="12" height="5.2" class="rest-block" />';
         } else if(note.dur==='noire'){
-          svg += '<path d="M ' + (x+1.5) + ' ' + (midY-6) + ' L ' + (x-2) + ' ' + (midY-2) + ' L ' + (x+2) + ' ' + midY + ' L ' + (x-2) + ' ' + (midY+3) + ' L ' + (x+1.5) + ' ' + (midY+7) + '" class="rest-stroke" />';
+          svg += '<path d="M ' + (x+3) + ' ' + (midY-12) + ' L ' + (x-3) + ' ' + (midY-6) + ' L ' + (x+3) + ' ' + (midY-3) + ' L ' + (x-3) + ' ' + (midY+3) + ' C ' + (x+2) + ' ' + (midY+5) + ' ' + (x-2) + ' ' + (midY+7) + ' ' + (x+2.5) + ' ' + (midY+9) + '" class="rest-stroke" />';
         } else {
-          svg += '<line x1="' + (x+2) + '" y1="' + (midY-6) + '" x2="' + (x-2) + '" y2="' + (midY+6) + '" class="rest-stroke" />';
-          svg += '<circle cx="' + (x+2) + '" cy="' + (midY-6) + '" r="1.2" class="rest-dot" />';
-          if(note.dur==='doubleCroche'){
-            svg += '<circle cx="' + (x+0.3) + '" cy="' + (midY-2) + '" r="1.2" class="rest-dot" />';
+          svg += '<line x1="' + (x+2) + '" y1="' + (midY-8) + '" x2="' + (x-2) + '" y2="' + (midY+8) + '" class="rest-stroke" />';
+          svg += '<path d="M ' + (x+2) + ' ' + (midY-8) + ' L ' + (x-7) + ' ' + (midY-9.5) + ' Q ' + (x-8) + ' ' + (midY-6.5) + ' ' + (x-4) + ' ' + (midY-4) + '" class="rest-hook" />';
+          if(note.dur==='doubleCroche' || note.dur==='tripleCroche'){
+            svg += '<path d="M ' + (x+1) + ' ' + (midY-4) + ' L ' + (x-8) + ' ' + (midY-5.5) + ' Q ' + (x-9) + ' ' + (midY-2.5) + ' ' + (x-5) + ' ' + (midY) + '" class="rest-hook" />';
+          }
+          if(note.dur==='tripleCroche'){
+            svg += '<path d="M ' + (x+0.3) + ' ' + (midY+3) + ' L ' + (x-8.7) + ' ' + (midY+1.5) + ' Q ' + (x-9.7) + ' ' + (midY+4.5) + ' ' + (x-5.7) + ' ' + (midY+7) + '" class="rest-hook" />';
           }
         }
         if(note.dotted){
-          svg += '<circle cx="' + (x+6) + '" cy="' + midY + '" r="1.4" class="aug-dot" />';
+          svg += '<circle cx="' + (x+9) + '" cy="' + midY + '" r="1.4" class="aug-dot" />';
         }
         svg += '</g>';
         return;
@@ -890,7 +1257,7 @@
         var stemY2 = grp ? grp.beamY : (stemDown ? y+22 : y-22);
         svg += '<line x1="' + stemX + '" y1="' + y + '" x2="' + stemX + '" y2="' + stemY2 + '" class="stem" />';
         if(!grp){
-          var flagOffsets = note.dur==='doubleCroche' ? [0,7.2] : (note.dur==='croche' ? [0] : []);
+          var flagOffsets = note.dur==='tripleCroche' ? [0,7.2,14.4] : (note.dur==='doubleCroche' ? [0,7.2] : (note.dur==='croche' ? [0] : []));
           flagOffsets.forEach(function(off){
             var fy = stemDown ? stemY2 - off : stemY2 + off;
             svg += stemDown
@@ -909,15 +1276,43 @@
     });
 
     groups.forEach(function(g){
-      var x1 = leftM + spacing*(g.start+0.5);
-      var x2 = leftM + spacing*(g.end+0.5);
-      var stemX1 = g.stemDown ? x1-4.1 : x1+4.1;
-      var stemX2 = g.stemDown ? x2-4.1 : x2+4.1;
-      svg += '<line x1="' + stemX1 + '" y1="' + g.beamY + '" x2="' + stemX2 + '" y2="' + g.beamY + '" class="beam" />';
-      if(g.dur==='doubleCroche'){
-        var y2b = g.stemDown ? g.beamY - 4.8 : g.beamY + 4.8;
-        svg += '<line x1="' + stemX1 + '" y1="' + y2b + '" x2="' + stemX2 + '" y2="' + y2b + '" class="beam" />';
+      function stemXof(idx){ return g.stemDown ? noteX(idx)-4.1 : noteX(idx)+4.1; }
+      function levelOf(idx){
+        var d = notes[idx].dur;
+        return d==='tripleCroche' ? 3 : (d==='doubleCroche' ? 2 : (d==='croche' ? 1 : 0));
       }
+      // Primary beam across the whole group
+      svg += '<line x1="' + stemXof(g.start) + '" y1="' + g.beamY + '" x2="' + stemXof(g.end) + '" y2="' + g.beamY + '" class="beam" />';
+      // Secondary beams (level 2 = doubleCroche, level 3 = tripleCroche)
+      for(var L=2; L<=3; L++){
+        var off = (L-1)*4.8;
+        var yL = g.stemDown ? g.beamY - off : g.beamY + off;
+        for(var i=g.start; i<=g.end; i++){
+          if(levelOf(i) < L) continue;
+          var hasRight = (i < g.end) && (levelOf(i+1) >= L);
+          var hasLeft = (i > g.start) && (levelOf(i-1) >= L);
+          if(hasRight){
+            svg += '<line x1="' + stemXof(i) + '" y1="' + yL + '" x2="' + stemXof(i+1) + '" y2="' + yL + '" class="beam" />';
+          } else if(!hasLeft){
+            var dir = (i===g.end) ? -1 : 1;
+            var sx = stemXof(i);
+            svg += '<line x1="' + sx + '" y1="' + yL + '" x2="' + (sx + dir*4) + '" y2="' + yL + '" class="beam" />';
+          }
+        }
+      }
+    });
+
+    tripletGroups.forEach(function(tg){
+      var tx1 = noteX(tg.start), tx2 = noteX(tg.end);
+      var highestY = null;
+      for(var ki=tg.start; ki<=tg.end; ki++){
+        var nk = notes[ki];
+        var ny = nk.isRest ? midY : (baseY - nk.step*halfGap);
+        if(highestY === null || ny < highestY){ highestY = ny; }
+      }
+      var ty = highestY - 12;
+      svg += '<path d="M ' + tx1 + ' ' + (ty+3) + ' L ' + tx1 + ' ' + ty + ' L ' + tx2 + ' ' + ty + ' L ' + tx2 + ' ' + (ty+3) + '" class="triplet-bracket" />';
+      svg += '<text x="' + ((tx1+tx2)/2) + '" y="' + (ty-1) + '" text-anchor="middle" class="triplet-num">3</text>';
     });
 
     svg += '</svg>';
@@ -1140,8 +1535,12 @@
         sec.bars.forEach(function(bar){
           if(selectedBarIds[bar.id]){
             bar.chord = '';
+            bar.chord2 = '';
             bar.clef = null;
-            bar.special = null;
+            bar.specialLeft = null;
+            bar.specialRight = null;
+            bar.mark = null;
+            bar.repeatSim = false;
             bar.notes = [];
           }
         });
@@ -1175,6 +1574,12 @@
     'toggle-dot': function(){
       activeDot = !activeDot;
       var applied = applyToSelectedNotes(function(n){ n.dotted = !n.dotted; });
+      renderToolPalette();
+      if(applied){ render(); commitHistory(); }
+    },
+    'toggle-triplet': function(){
+      activeTriplet = !activeTriplet;
+      var applied = applyToSelectedNotes(function(n){ n.triplet = !n.triplet; });
       renderToolPalette();
       if(applied){ render(); commitHistory(); }
     },
@@ -1213,6 +1618,34 @@
       activeBarlineEraser = !activeBarlineEraser;
       renderToolPalette();
     },
+    'apply-timesig': function(){
+      var newSig = timeSigSel.value;
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar){
+          if(selectedBarIds[bar.id]){
+            bar.timeSig = (bar.timeSig === newSig) ? null : newSig;
+          }
+        });
+      });
+      selectedBarIds = {};
+      selectedNoteKeys = {};
+      render();
+      renderToolPalette();
+    },
+    'apply-keysig': function(){
+      var newKey = keySigSel.value;
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar){
+          if(selectedBarIds[bar.id]){
+            bar.keySig = (bar.keySig === newKey) ? null : newKey;
+          }
+        });
+      });
+      selectedBarIds = {};
+      selectedNoteKeys = {};
+      render();
+      renderToolPalette();
+    },
     'apply-clef': function(el){
       var clefType = el.dataset.clef;
       song.sections.forEach(function(sec){
@@ -1227,9 +1660,10 @@
     },
     'apply-barline': function(el){
       var type = el.dataset.barline;
+      var side = (type === 'repeatStart') ? 'specialLeft' : 'specialRight';
       song.sections.forEach(function(sec){
         sec.bars.forEach(function(bar){
-          if(selectedBarIds[bar.id]){ bar.special = (bar.special === type) ? null : type; }
+          if(selectedBarIds[bar.id]){ bar[side] = (bar[side] === type) ? null : type; }
         });
       });
       selectedBarIds = {};
@@ -1272,34 +1706,7 @@
       renderToolPalette();
     },
     'staff-click': function(el, e){
-      var cell = el.closest('.bar-cell');
-      var res = findBar(cell.dataset.sectionId, cell.dataset.barId);
-      if(!res.bar) return;
-      var svg = el;
-      var pt = svg.createSVGPoint();
-      pt.x = e.clientX; pt.y = e.clientY;
-      var loc = pt.matrixTransform(svg.getScreenCTM().inverse());
-      if(activeEraser && res.bar.clef && loc.x < 32){
-        res.bar.clef = null;
-        render();
-        return;
-      }
-      if(activeBarlineEraser && res.bar.special){
-        res.bar.special = null;
-        render();
-        return;
-      }
-      if(inputMode !== 'note') return;
-      var halfGap = 3.6, baseY = 72;
-      if(activeRest){
-        res.bar.notes.push({ isRest:true, step:6, acc:0, dur:activeDur, dotted:activeDot });
-        render();
-        return;
-      }
-      var step = Math.round((baseY - loc.y)/halfGap);
-      step = Math.max(0, Math.min(12, step));
-      res.bar.notes.push({ step:step, acc:activeAcc, dur:activeDur, dotted:activeDot, isRest:false });
-      render();
+      handleStaffInteraction(el, e.clientX, e.clientY, false);
     },
     'play-bar': function(el){
       var cell = el.closest('.bar-cell');
@@ -1338,6 +1745,101 @@
 
   var MUTATING_ACTIONS = ['add-section','del-section-sel','bars-add','bars-insert','bars-duplicate','bars-delete','bars-remove','apply-clef','apply-mark','staff-click'];
   var suppressNextClick = false;
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Alt'){
+      if(eraserBeforeAlt === null){
+        eraserBeforeAlt = activeEraser;
+        activeEraser = true;
+        renderToolPalette();
+      }
+      e.preventDefault();
+      return;
+    }
+    if(e.key === 'Control'){
+      if(tempModeBeforeCtrl === null){
+        tempModeBeforeCtrl = inputMode;
+        inputMode = 'note';
+        renderToolPalette();
+      }
+      return;
+    }
+    var mod = e.ctrlKey || e.metaKey;
+    if(mod){
+      var key = e.key.toLowerCase();
+      var isRedo = (key==='z' && e.shiftKey) || key==='y';
+      var isUndo = (key==='z' && !e.shiftKey);
+      if(isUndo || isRedo){
+        if(e.target && e.target.isContentEditable) return;
+        e.preventDefault();
+        if(isRedo) clickHandlers['redo'](); else clickHandlers['undo']();
+        return;
+      }
+      if(key === 'd'){
+        e.preventDefault();
+        clickHandlers['bars-duplicate']();
+        commitHistory();
+      }
+      return;
+    }
+    if(e.key === 'Enter'){
+      var el = e.target;
+      var tag = (el.tagName || '').toLowerCase();
+      if(tag === 'input' || el.isContentEditable){
+        e.preventDefault();
+        el.blur();
+      }
+      return;
+    }
+    if(e.key === 'a' || e.key === 'n'){
+      var el3 = e.target;
+      var tag3 = (el3.tagName || '').toLowerCase();
+      if(tag3 === 'input' || tag3 === 'select' || el3.isContentEditable) return;
+      inputMode = (e.key === 'a') ? 'chord' : 'note';
+      renderToolPalette();
+      return;
+    }
+    if(e.key === 'Delete' || e.key === 'Backspace'){
+      var el2 = e.target;
+      var tag2 = (el2.tagName || '').toLowerCase();
+      if(tag2 === 'input' || el2.isContentEditable) return;
+      var hasNoteSel = Object.keys(selectedNoteKeys).length > 0;
+      var hasBarSel = Object.keys(selectedBarIds).length > 0;
+      if(!hasNoteSel && !hasBarSel) return;
+      e.preventDefault();
+      if(hasNoteSel) clickHandlers['notes-delete']();
+      else clickHandlers['bars-delete']();
+    }
+  });
+
+  document.addEventListener('contextmenu', function(e){
+    if(e.target.closest('.sheet-page')) e.preventDefault();
+  });
+
+  document.addEventListener('keyup', function(e){
+    if(e.key === 'Control' && tempModeBeforeCtrl !== null){
+      inputMode = tempModeBeforeCtrl;
+      tempModeBeforeCtrl = null;
+      renderToolPalette();
+    }
+    if(e.key === 'Alt' && eraserBeforeAlt !== null){
+      activeEraser = eraserBeforeAlt;
+      eraserBeforeAlt = null;
+      renderToolPalette();
+    }
+  });
+  window.addEventListener('blur', function(){
+    if(tempModeBeforeCtrl !== null){
+      inputMode = tempModeBeforeCtrl;
+      tempModeBeforeCtrl = null;
+      renderToolPalette();
+    }
+    if(eraserBeforeAlt !== null){
+      activeEraser = eraserBeforeAlt;
+      eraserBeforeAlt = null;
+      renderToolPalette();
+    }
+  });
 
   document.addEventListener('click', function(e){
     if(suppressNextClick){
@@ -1433,8 +1935,16 @@
 
   document.addEventListener('mousedown', function(e){
     if(activeTextTool) return;
+    if(e.ctrlKey){
+      var svgEl = e.target.closest('svg.staff-svg');
+      if(svgEl && !e.target.closest('.note-g')){
+        handleStaffInteraction(svgEl, e.clientX, e.clientY, true);
+        return;
+      }
+    }
     if(e.target.closest('.note-g')){ startNoteDrag(e.target, e.clientX, e.clientY); return; }
     if(e.target.closest('.annotation-handle')){ startAnnDrag(e.target, e.clientX, e.clientY); return; }
+    if(inputMode === 'chord' && !e.metaKey) return;
     startBarDrag(e.target, e.clientX, e.clientY);
   });
   document.addEventListener('mousemove', function(e){
@@ -1612,7 +2122,69 @@
     saveSong();
     scheduleHistoryCommit();
   });
-  timeSigSel.addEventListener('change', function(e){ song.timeSig = e.target.value; saveSong(); commitHistory(); });
+  timeSigSel.addEventListener('change', function(e){ song.timeSig = e.target.value; render(); commitHistory(); });
+  keySigSel.addEventListener('change', function(e){
+    var newKey = e.target.value;
+    var hasSelection = Object.keys(selectedBarIds).length > 0;
+    if(hasSelection){
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar){
+          if(selectedBarIds[bar.id]){ bar.keySig = newKey; }
+        });
+      });
+    } else {
+      song.keySig = newKey;
+      // Ensure the start of the piece reflects this key: clear an override on the very first bar.
+      if(song.sections[0] && song.sections[0].bars[0]){
+        song.sections[0].bars[0].keySig = null;
+      }
+    }
+    render();
+    commitHistory();
+  });
+
+  var transposeSel = document.getElementById('transposeTo');
+  transposeSel.addEventListener('change', function(e){
+    var target = e.target.value;
+    if(!target){ return; }
+    var hasSelection = Object.keys(selectedBarIds).length > 0;
+    var before = captureEffectiveKeys();
+    if(hasSelection){
+      // Transpose only selected bars; pin their key to target.
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar){
+          if(selectedBarIds[bar.id]){ bar.keySig = target; }
+        });
+      });
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar){
+          if(!selectedBarIds[bar.id]) return;
+          if(target !== before[bar.id]){ transposeBar(bar, before[bar.id], target); }
+        });
+      });
+    } else {
+      // Transpose the whole piece: shift every bar by the same interval,
+      // based on the global key, and update global + per-bar keys accordingly.
+      var globalOld = song.keySig || 'C';
+      var iv = keyInterval(globalOld, target);
+      song.keySig = target;
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar){
+          var oldEff = before[bar.id];
+          // new key for this bar = old effective key shifted by the same interval
+          var newEff = keyByInterval(oldEff, iv);
+          if(bar.keySig){ bar.keySig = newEff; }
+          if(newEff !== oldEff){ transposeBar(bar, oldEff, newEff); }
+        });
+      });
+    }
+    e.target.value = '';
+    selectedBarIds = {};
+    selectedNoteKeys = {};
+    render();
+    renderToolPalette();
+    commitHistory();
+  });
   tempoInput.addEventListener('input', function(e){
     song.tempo = parseInt(e.target.value,10) || 100;
     updateTempoMark();
@@ -1625,6 +2197,16 @@
     saveSong();
     commitHistory();
   });
+  document.getElementById('showTimeSigToggle').addEventListener('change', function(e){
+    song.showTimeSig = e.target.checked;
+    render();
+    commitHistory();
+  });
+  document.getElementById('showKeySigToggle').addEventListener('change', function(e){
+    song.showKeySig = e.target.checked;
+    render();
+    commitHistory();
+  });
 
   function buildDurIcon(dur){
     var hollow = (dur==='ronde' || dur==='blanche');
@@ -1632,7 +2214,7 @@
     svg += '<ellipse cx="7" cy="15" rx="4" ry="3" transform="rotate(-18 7 15)" class="dur-notehead ' + (hollow?'hollow':'filled') + '" />';
     if(dur !== 'ronde'){
       svg += '<line x1="10.6" y1="15" x2="10.6" y2="2" class="dur-stem" />';
-      var flags = dur==='doubleCroche' ? 2 : (dur==='croche' ? 1 : 0);
+      var flags = dur==='tripleCroche' ? 3 : (dur==='doubleCroche' ? 2 : (dur==='croche' ? 1 : 0));
       for(var i=0;i<flags;i++){
         var fy = 2 + i*5;
         svg += '<path d="M 10.6 ' + fy + ' q 4 1.6 3.2 5.6" class="dur-flag" />';
@@ -1665,11 +2247,19 @@
     return svg;
   }
 
+  function getDisplayKeySig(){
+    var ids = Object.keys(selectedBarIds);
+    if(ids.length === 0) return song.keySig || 'C';
+    // Show the effective key of the first selected bar
+    return effectiveKeySig(ids[0]).sig;
+  }
+
   function renderToolPalette(){
     document.body.classList.toggle('eraser-mode', activeEraser);
     document.body.classList.toggle('text-tool-mode', activeTextTool);
     document.body.classList.toggle('input-mode-note', inputMode==='note');
     document.body.classList.toggle('input-mode-chord', inputMode==='chord');
+    if(keySigSel) keySigSel.value = getDisplayKeySig();
     var durBtns = Object.keys(DUR_BEATS).map(function(d){
       return '<button class="tool-btn' + (activeDur===d?' active':'') + '" data-action="set-dur" data-dur="' + d + '" title="' + d + '">' + buildDurIcon(d) + '</button>';
     }).join('');
@@ -1696,8 +2286,8 @@
     document.getElementById('toolPalette').innerHTML =
       '<div class="tool-row">' +
         '<label>Saisie</label><div class="tool-group">' +
-          '<button class="tool-btn' + (inputMode==='chord'?' active':'') + '" data-action="set-input-mode" data-mode="chord" title="Cliquer sur la port\u00e9e n\'ajoute pas de note ; seul le champ accord est cliquable">Accord</button>' +
-          '<button class="tool-btn' + (inputMode==='note'?' active':'') + '" data-action="set-input-mode" data-mode="note" title="Cliquer sur la port\u00e9e ajoute une note ; le champ accord n\'est pas cliquable">Note</button>' +
+          '<button class="tool-btn mode-btn' + (inputMode==='chord'?' active':'') + '" data-action="set-input-mode" data-mode="chord" title="Cliquer sur la port\u00e9e n\'ajoute pas de note ; seul le champ accord est cliquable">Accord</button>' +
+          '<button class="tool-btn mode-btn' + (inputMode==='note'?' active':'') + '" data-action="set-input-mode" data-mode="note" title="Cliquer sur la port\u00e9e ajoute une note ; le champ accord n\'est pas cliquable">Note</button>' +
         '</div>' +
         '<label>Mesure' + (selCount ? ' (' + selCount + ')' : '') + '</label><div class="tool-group">' + barToolBtns + '</div>' +
         '<label>Rep\u00e8re</label><div class="tool-group">' +
@@ -1710,6 +2300,7 @@
         '<label>Note' + (noteSelCount ? ' (' + noteSelCount + ')' : '') + '</label><div class="tool-group">' + durBtns + '</div><div class="tool-group">' + accBtns + '</div>' +
         '<div class="tool-group">' +
           '<button class="tool-btn' + (activeDot?' active':'') + '" data-action="toggle-dot" title="Point d\'augmentation">\u2022</button>' +
+          '<button class="tool-btn' + (activeTriplet?' active':'') + '" data-action="toggle-triplet" title="Triolet : groupe les notes/silences suivants par 3 avec un chiffre 3">3</button>' +
           '<button class="tool-btn' + (activeRest?' active':'') + '" data-action="toggle-rest" title="Silence : clique sur la port\u00e9e pour ins\u00e9rer un silence de la dur\u00e9e choisie au lieu d\'une note">Silence</button>' +
         '</div>' +
         '<div class="tool-group">' +
@@ -1725,6 +2316,22 @@
   renderToolPalette();
   render();
   updateUndoRedoButtons();
+  document.addEventListener('touchstart', function(){}, false);
+
+  function pressModeBtn(target){
+    var btn = target.closest ? target.closest('.mode-btn') : null;
+    if(btn) btn.classList.add('pressed');
+  }
+  function releaseModeBtns(){
+    var pressed = document.querySelectorAll('.mode-btn.pressed');
+    for(var i=0;i<pressed.length;i++){ pressed[i].classList.remove('pressed'); }
+  }
+  document.addEventListener('mousedown', function(e){ pressModeBtn(e.target); });
+  document.addEventListener('mouseup', releaseModeBtns);
+  document.addEventListener('mouseleave', releaseModeBtns);
+  document.addEventListener('touchstart', function(e){ pressModeBtn(e.target); }, {passive:true});
+  document.addEventListener('touchend', releaseModeBtns);
+  document.addEventListener('touchcancel', releaseModeBtns);
 })();
 </script>
 </body>
