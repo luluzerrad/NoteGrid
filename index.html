@@ -58,6 +58,8 @@
     backdrop-filter:blur(6px);
     border-bottom:1px solid #ffffff14;
     flex-wrap:wrap;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
   }
   .brand-logo{
     display:block;
@@ -439,6 +441,22 @@
   @media (max-width:640px){
     .bar-cell{ min-width:80px; }
     .sheet-page{ padding:28px 20px 34px; }
+  }
+  @media (max-width:480px){
+    .toolbar{ padding:8px 10px; gap:6px; }
+    .toolbar-group{ gap:4px; padding-right:6px; margin-right:2px; }
+    .toolbar label{ font-size:9px; }
+    .toolbar select, .toolbar input[type=number]{ font-size:11px; padding:3px 4px; }
+    .btn{ font-size:10px; padding:4px 7px; }
+    #songTitle{ font-size:16px; min-width:100px; }
+    .page-wrap{ padding:8px 4px 60px; }
+    .sheet-page{ padding:16px 8px 24px; }
+    .bar-cell{ flex:0 0 50%; min-width:0; padding:14px 0 3px; }
+    .chord-input{ font-size:12px; }
+    .tool-btn{ min-width:22px; min-height:22px; font-size:11px; padding:2px 4px; }
+    .tool-row{ gap:4px; }
+    .tool-section{ padding-right:4px; margin-right:1px; }
+    #toolPalette{ gap:4px; }
   }
 
   /* ---------- Print ---------- */
