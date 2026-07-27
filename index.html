@@ -79,7 +79,8 @@
   #songTitle:focus{ outline:none; border-bottom:1px solid var(--redpencil); }
   #songTitle::placeholder{ color:#ffffff55; }
 
-  .toolbar-group{ display:flex; align-items:center; gap:8px; }
+  .toolbar-group{ display:flex; align-items:center; gap:8px; padding-right:12px; margin-right:4px; border-right:3px double rgba(255,255,255,0.4); }
+  .toolbar-group:last-child{ border-right:none; padding-right:0; margin-right:0; }
   .toolbar label{
     font-family:var(--font-mono);
     font-size:11px;
@@ -328,29 +329,29 @@
     left:8px;
     right:8px;
     width:auto;
+    min-width:45px;
     z-index:2;
     font-family:var(--font-display);
-    font-size:18px;
+    font-size:14px;
     font-weight:700;
     color:var(--ink);
     background:transparent;
     border:none;
     border-bottom:1px solid transparent;
-    padding:0 6px 0;
+    padding:0 2px 0;
     line-height:1.2;
     text-align:left;
   }
-  .chord-input-1{ left:8px; right:52%; }
-  .chord-input-2{ left:52%; right:8px; }
   .chord-input::placeholder{ color:var(--pencil); font-family:var(--font-mono); font-size:14px; }
   .chord-input:focus{ outline:none; border-bottom:1px solid var(--redpencil); }
+  .chord-input{ cursor:text; }
 
   .bar-cell.chord-inside .chord-input{
     top:44px;
   }
 
   /* ---------- Staff (always visible, like real manuscript paper) ---------- */
-  .staff-svg{ display:block; cursor:crosshair; }
+  .staff-svg{ display:block; cursor:crosshair; overflow:visible; }
   .staff-line{ stroke:var(--ink); stroke-width:1; }
   .ledger{ stroke:var(--ink); stroke-width:1; }
   .barline{ stroke:var(--ink); stroke-width:1.2; }
@@ -371,9 +372,16 @@
   .rest-dot{ fill:var(--ink); stroke:none; }
   .aug-dot{ fill:var(--ink); stroke:none; }
   .triplet-bracket{ fill:none; stroke:var(--ink); stroke-width:1; }
+  .tie-curve{ fill:none; stroke:var(--ink); stroke-width:1.2; }
+  .rhythm-x{ stroke:var(--ink); stroke-width:1.8; stroke-linecap:round; }
   .triplet-num{ font-family:var(--font-mono); font-size:11px; font-style:italic; fill:var(--ink); }
   .time-sig-num{ font-family:var(--font-display); font-weight:700; font-size:19px; fill:var(--ink); }
   .clef-label{ font-family:'Noto Music','Apple Symbols','Segoe UI Symbol',serif; font-weight:400; font-size:42px; fill:var(--ink); }
+  .music-symbol-text{ font-family:var(--font-display); font-weight:700; font-size:17px; font-style:italic; fill:var(--ink); }
+  .volta-text{ font-family:var(--font-display); font-weight:700; font-size:10px; fill:var(--ink); }
+  .volta-input{ position:absolute; top:17px; left:4px; width:36px; height:14px; z-index:3; font-family:var(--font-display); font-size:11px; font-weight:700; color:var(--ink); background:transparent; border:none; padding:0 2px; cursor:text; }
+  .volta-input:focus{ outline:none; border-bottom:1px solid var(--redpencil); }
+  .music-symbol-glyph{ font-family:'Noto Music','Apple Symbols','Segoe UI Symbol',serif; font-size:28px; fill:var(--ink); }
   .key-sig-acc{ font-size:15px; fill:var(--ink); }
   .note-g{ cursor:pointer; }
   .note-g:hover .notehead{ opacity:0.55; }
@@ -388,6 +396,8 @@
   /* ---------- Global note tool (in header toolbar) ---------- */
   #toolPalette{ display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
   .tool-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .tool-section{ display:flex; align-items:center; gap:4px; padding-right:10px; margin-right:2px; border-right:3px double rgba(255,255,255,0.4); }
+  .tool-section:last-child{ border-right:none; padding-right:0; margin-right:0; }
   #toolPalette .tool-group{ display:flex; gap:2px; }
   .tool-btn{
     font-size:14px;
@@ -542,8 +552,92 @@
       <button class="btn" data-action="export-json">⇩ Exporter</button>
       <button class="btn" data-action="import-json">⇧ Importer</button>
       <button class="btn btn-primary" data-action="print" title="Imprimer ou enregistrer en PDF">🖨 Imprimer / PDF</button>
+      <button class="btn" data-action="show-help" title="Aide">? Aide</button>
     </div>
     <input type="file" id="importFile" accept="application/json" style="display:none" />
+  </div>
+
+  <div id="helpModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:1000;overflow-y:auto;-webkit-overflow-scrolling:touch">
+    <div style="max-width:560px;margin:40px auto;background:var(--paper);border-radius:12px;padding:24px 28px;color:var(--ink);font-family:var(--font-mono);font-size:13px;line-height:1.6;box-shadow:0 8px 30px rgba(0,0,0,0.3)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h2 style="margin:0;font-family:var(--font-display);font-size:20px;color:var(--redpencil)">NoteGrid — Aide</h2>
+        <button onclick="document.getElementById('helpModal').style.display='none'" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--ink)">✕</button>
+      </div>
+      <h3 style="margin:12px 0 6px;font-size:14px;color:var(--bluepencil)">Raccourcis clavier</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <tr><td style="padding:3px 8px"><b>a</b></td><td>Mode Accord</td></tr>
+        <tr><td style="padding:3px 8px"><b>n</b></td><td>Mode Note</td></tr>
+        <tr><td style="padding:3px 8px"><b>Ctrl maintenu</b></td><td>Mode Note temporaire + clic = ajouter note</td></tr>
+        <tr><td style="padding:3px 8px"><b>Alt maintenu</b></td><td>Gomme temporaire</td></tr>
+        <tr><td style="padding:3px 8px"><b>Cmd/Ctrl + Z</b></td><td>Annuler</td></tr>
+        <tr><td style="padding:3px 8px"><b>Cmd/Ctrl + Maj + Z</b></td><td>Rétablir</td></tr>
+        <tr><td style="padding:3px 8px"><b>Ctrl + Y</b></td><td>Rétablir (PC)</td></tr>
+        <tr><td style="padding:3px 8px"><b>Cmd/Ctrl + D</b></td><td>Dupliquer la sélection</td></tr>
+        <tr><td style="padding:3px 8px"><b>Entrée</b></td><td>Valider et fermer le champ actif</td></tr>
+        <tr><td style="padding:3px 8px"><b>Suppr / Retour</b></td><td>Effacer notes ou contenu sélectionné</td></tr>
+      </table>
+      <h3 style="margin:12px 0 6px;font-size:14px;color:var(--bluepencil)">Saisie</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <tr><td style="padding:3px 0"><b>Accord</b></td><td>Cliquer dans les champs d'accord pour saisir (auto-majuscule, auto / majuscule)</td></tr>
+        <tr><td style="padding:3px 0"><b>Note</b></td><td>Cliquer sur la portée pour placer une note (hauteur = position verticale)</td></tr>
+        <tr><td style="padding:3px 0"><b>Sélection mesure</b></td><td>Cliquer sur le fond d'une mesure (glisser pour sélection multiple)</td></tr>
+        <tr><td style="padding:3px 0"><b>Sélection note</b></td><td>Cliquer sur une note (devient rouge)</td></tr>
+      </table>
+      <h3 style="margin:12px 0 6px;font-size:14px;color:var(--bluepencil)">Substitutions d'accords</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <tr><td style="padding:3px 8px"><b>maj7</b></td><td>→ ▵7 (triangle)</td></tr>
+        <tr><td style="padding:3px 8px"><b>maj</b></td><td>→ ▵</td></tr>
+        <tr><td style="padding:3px 8px"><b>dim7</b></td><td>→ °7 (cercle)</td></tr>
+        <tr><td style="padding:3px 8px"><b>dim</b></td><td>→ °</td></tr>
+        <tr><td style="padding:3px 8px"><b>m7b5</b></td><td>→ ø7 (demi-diminué)</td></tr>
+      </table>
+      <h3 style="margin:12px 0 6px;font-size:14px;color:var(--bluepencil)">Palette — Mesure</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <tr><td style="padding:3px 0"><b>+</b></td><td>Ajouter une mesure à la fin</td></tr>
+        <tr><td style="padding:3px 0"><b>↳</b></td><td>Insérer une mesure avant la sélection</td></tr>
+        <tr><td style="padding:3px 0"><b>D</b></td><td>Dupliquer les mesures sélectionnées</td></tr>
+        <tr><td style="padding:3px 0"><b>✕</b></td><td>Vider le contenu (sans retirer la mesure)</td></tr>
+        <tr><td style="padding:3px 0"><b>Retirer</b></td><td>Supprimer les mesures sélectionnées</td></tr>
+        <tr><td style="padding:3px 0"><b>∅</b></td><td>Désélectionner tout</td></tr>
+        <tr><td style="padding:3px 0"><b>⟋</b></td><td>Repeat-sim (barre diagonale + 2 points)</td></tr>
+      </table>
+      <h3 style="margin:12px 0 6px;font-size:14px;color:var(--bluepencil)">Palette — Note</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <tr><td style="padding:3px 0"><b>Durées</b></td><td>Ronde, blanche, noire, croche, double, triple croche</td></tr>
+        <tr><td style="padding:3px 0"><b>♯ ♮ ♭</b></td><td>Altérations (dièse, bécarre, bémol)</td></tr>
+        <tr><td style="padding:3px 0"><b>•</b></td><td>Point d'augmentation (×1.5)</td></tr>
+        <tr><td style="padding:3px 0"><b>3</b></td><td>Triolet (crochet + chiffre 3)</td></tr>
+        <tr><td style="padding:3px 0"><b>⁀</b></td><td>Liaison de tenue (intra et inter-mesure)</td></tr>
+        <tr><td style="padding:3px 0"><b>✕ note</b></td><td>Rythme seul (tête en croix, mise en place)</td></tr>
+        <tr><td style="padding:3px 0"><b>Silence</b></td><td>Insérer un silence de la durée choisie</td></tr>
+        <tr><td style="padding:3px 0"><b>Gomme</b></td><td>Cliquer une note pour la supprimer</td></tr>
+      </table>
+      <h3 style="margin:12px 0 6px;font-size:14px;color:var(--bluepencil)">Barre d'outils</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <tr><td style="padding:3px 0"><b>Signature</b></td><td>Chiffrage de mesure (+ bouton M pour appliquer par mesure)</td></tr>
+        <tr><td style="padding:3px 0"><b>Tonalité</b></td><td>Armure (+ bouton A pour appliquer par mesure)</td></tr>
+        <tr><td style="padding:3px 0"><b>Transposition</b></td><td>Transpose notes + accords vers une autre tonalité</td></tr>
+        <tr><td style="padding:3px 0"><b>BPM</b></td><td>Tempo (case Tempo pour afficher ♩=N)</td></tr>
+        <tr><td style="padding:3px 0"><b>Cases à cocher</b></td><td>Chiffrage / Armure / Clé / Tempo : afficher/masquer</td></tr>
+      </table>
+      <h3 style="margin:12px 0 6px;font-size:14px;color:var(--bluepencil)">Symboles</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <tr><td style="padding:3px 0"><b>D.S.</b></td><td>Dal Segno</td></tr>
+        <tr><td style="padding:3px 0"><b>D.C.</b></td><td>Da Capo</td></tr>
+        <tr><td style="padding:3px 0"><b>Segno</b></td><td>Signe du renvoi</td></tr>
+        <tr><td style="padding:3px 0"><b>Coda</b></td><td>Signe de coda</td></tr>
+        <tr><td style="padding:3px 0"><b>Al Coda</b></td><td>Aller à la coda</td></tr>
+        <tr><td style="padding:3px 0"><b>Volta</b></td><td>Boîte de reprise (texte éditable : 1., 2x…)</td></tr>
+        <tr><td style="padding:3px 0"><b>Fermata</b></td><td>Point d'orgue (cliquer pour cycler les temps)</td></tr>
+      </table>
+      <h3 style="margin:12px 0 6px;font-size:14px;color:var(--bluepencil)">Export</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <tr><td style="padding:3px 0"><b>⇩ Exporter</b></td><td>Sauvegarder en fichier JSON</td></tr>
+        <tr><td style="padding:3px 0"><b>⇧ Importer</b></td><td>Charger un fichier JSON</td></tr>
+        <tr><td style="padding:3px 0"><b>🖨 Imprimer</b></td><td>Imprimer ou enregistrer en PDF</td></tr>
+      </table>
+      <p style="margin-top:16px;text-align:center;font-size:11px;color:#999">NoteGrid — PWA pour grilles d'accords et notation musicale</p>
+    </div>
   </div>
 
   <div class="page-wrap">
@@ -635,6 +729,13 @@
   var DUR_LABEL = {ronde:'\uD834\uDD5D', blanche:'\uD834\uDD5E', noire:'\u2669', croche:'\u266A', doubleCroche:'\u266C', tripleCroche:'\u266C'};
   var CLEF_GLYPH = {sol:'\uD834\uDD1E\uFE0E', fa:'\uD834\uDD22\uFE0E', ut:'\uD834\uDD21\uFE0E'};
   var CLEF_LABEL = {sol:'Sol', fa:'Fa', ut:'Ut'};
+  var SYMBOLS = {
+    ds:      {label:'D.S.',    render:'D.S.'},
+    dc:      {label:'D.C.',    render:'D.C.'},
+    segno:   {label:'\uD834\uDD0B', render:'\uD834\uDD0B'},
+    coda:    {label:'coda', render:'coda'},
+    alcoda:  {label:'Al Coda', render:'Al Coda'}
+  };
 
   // Key signatures: signed count (+ = sharps, - = flats)
   var KEY_LIST = [['C','Do'],['G','Sol'],['D','R\u00e9'],['A','La'],['E','Mi'],['B','Si'],['F#','Fa\u266F'],['C#','Do\u266F'],['F','Fa'],['Bb','Si\u266D'],['Eb','Mi\u266D'],['Ab','La\u266D'],['Db','R\u00e9\u266D'],['Gb','Sol\u266D'],['Cb','Do\u266D']];
@@ -683,9 +784,9 @@
       n.step += iv.diat;
       while(n.step > 12) n.step -= 7;
       while(n.step < 0) n.step += 7;
+      if(n.chord) n.chord = transposeChordText(n.chord, iv.semi, preferFlats);
     });
-    bar.chord = transposeChordText(bar.chord, iv.semi, preferFlats);
-    bar.chord2 = transposeChordText(bar.chord2, iv.semi, preferFlats);
+    bar.chords = bar.chords.map(function(c){ return transposeChordText(c, iv.semi, preferFlats); });
   }
 
   // Given a key and an interval {semi}, return the key a that interval away,
@@ -713,13 +814,20 @@
   var uidCounter = 1;
   function uid(prefix){ return prefix + (uidCounter++) + '_' + Date.now().toString(36).slice(-4); }
 
+  function chordBlockCount(bar){
+    var cap = measureCapacity(bar);
+    return Math.ceil(cap);
+  }
+
   function defaultBar(){
-    return { id: uid('bar'), chord:'', chord2:'', clef:null, notes:[], mark:null, repeatSim:false, specialLeft:null, specialRight:null, timeSig:null, keySig:null };
+    return { id: uid('bar'), chords:['','','',''], clef:null, notes:[], mark:null, symbol:null, fermataAt:null, volta:null, repeatSim:false, specialLeft:null, specialRight:null, timeSig:null, keySig:null };
   }
   var activeDur = 'noire';
   var activeAcc = 0;
   var activeDot = false;
   var activeTriplet = false;
+  var activeTie = false;
+  var activeRhythm = false;
   var activeRest = false;
   var inputMode = 'chord';
   var tempModeBeforeCtrl = null;
@@ -780,6 +888,13 @@
         if(bar.specialRight === undefined) bar.specialRight = null;
         if(bar.timeSig === undefined) bar.timeSig = null;
         if(bar.keySig === undefined) bar.keySig = null;
+        if(!Array.isArray(bar.chords)){
+          var c1 = bar.chord || '';
+          var c2 = bar.chord2 || '';
+          bar.chords = [c1, c2];
+          delete bar.chord;
+          delete bar.chord2;
+        }
       });
     });
     saveSong();
@@ -928,7 +1043,8 @@
     }
     var step = Math.round((baseY - loc.y)/halfGap);
     step = Math.max(0, Math.min(12, step));
-    insertNoteSorted(res.bar, { step:step, acc:activeAcc, dur:activeDur, dotted:activeDot, triplet:activeTriplet, isRest:false, xPct:xPct });
+    var noteStep = activeRhythm ? 6 : step;
+    insertNoteSorted(res.bar, { step:noteStep, acc:activeRhythm?0:activeAcc, dur:activeDur, dotted:activeDot, triplet:activeTriplet, isRest:false, xPct:xPct, rhythmOnly:activeRhythm||false });
     render();
     commitHistory();
   }
@@ -943,6 +1059,28 @@
     return String(str==null?'':str).replace(/[&<>"']/g, function(c){
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
+  }
+
+  function chordSubstitutions(val, el){
+    var changed = false;
+    var nv = val.replace(/maj7/gi, '\u25B57');
+    if(nv !== val){ changed = true; val = nv; }
+    nv = val.replace(/maj/gi, '\u25B5');
+    if(nv !== val){ changed = true; val = nv; }
+    nv = val.replace(/m7b5/gi, '\u00F87');
+    if(nv !== val){ changed = true; val = nv; }
+    nv = val.replace(/dim7/gi, '\u00B07');
+    if(nv !== val){ changed = true; val = nv; }
+    nv = val.replace(/dim/gi, '\u00B0');
+    if(nv !== val){ changed = true; val = nv; }
+    nv = val.replace(/\/([a-g])/g, function(m, letter){ return '/' + letter.toUpperCase(); });
+    if(nv !== val){ changed = true; val = nv; }
+    if(changed){
+      var pos = el.selectionStart - (el.value.length - val.length);
+      el.value = val;
+      try{ el.setSelectionRange(pos, pos); }catch(err){}
+    }
+    return val;
   }
 
   // ---------------- Rendering ----------------
@@ -971,7 +1109,12 @@
     if(song.sections.length===0){
       sheetEl.appendChild(renderEmptyState());
     } else {
-      song.sections.forEach(function(sec){ sheetEl.appendChild(renderSection(sec)); });
+      var prevBar = null;
+      song.sections.forEach(function(sec){
+        var result = renderSection(sec, prevBar);
+        sheetEl.appendChild(result.el);
+        prevBar = result.lastBar;
+      });
     }
     renderAnnotations();
     saveSong();
@@ -1032,7 +1175,7 @@
     return div;
   }
 
-  function renderSection(sec){
+  function renderSection(sec, prevBarFromPrevSection){
     var wrap = document.createElement('section');
     wrap.className = 'sheet-section';
     wrap.dataset.sectionId = sec.id;
@@ -1040,6 +1183,7 @@
     var grid = wrap.querySelector('.bars-grid');
     var total = sec.bars.length;
     var row = null;
+    var prevBar = prevBarFromPrevSection || null;
     sec.bars.forEach(function(bar, i){
       if(i % 4 === 0){
         row = document.createElement('div');
@@ -1049,36 +1193,75 @@
       var isFirst = (i===0);
       var isLast = (i===total-1);
       var isGroupEnd = ((i+1)%4===0);
-      row.appendChild(renderBar(sec, bar, i, isFirst, isLast, isGroupEnd));
+      row.appendChild(renderBar(sec, bar, i, isFirst, isLast, isGroupEnd, prevBar, sec.bars[i+1] || null));
+      prevBar = bar;
     });
-    return wrap;
+    return { el: wrap, lastBar: prevBar };
   }
 
-  function renderBar(sec, bar, index, isFirst, isLast, isGroupEnd){
+  function notePositions(bar){
+    var width = 260;
+    var leftM = barLeftMargin(bar), rightM = 10;
+    var noteAreaW = width - leftM - rightM;
+    var cap = measureCapacity(bar);
+    var notes = bar.notes, n = notes.length;
+    var cumBefore = [], acc = 0;
+    for(var i=0; i<n; i++){ cumBefore[i] = acc; acc += noteBeats(notes[i]); }
+    var positions = [];
+    for(var j=0; j<n; j++){
+      var denom = cap > 0 ? cap : (acc || 1);
+      var midFrac = (cumBefore[j] + noteBeats(notes[j])/2) / denom;
+      positions.push(leftM + midFrac * noteAreaW);
+    }
+    return positions;
+  }
+
+  function renderBar(sec, bar, index, isFirst, isLast, isGroupEnd, prevBar, nextBar){
     var cell = document.createElement('div');
     var hasNotes = bar.notes.length > 0;
+    var hasRhythm = bar.notes.some(function(n){ return n.rhythmOnly; });
     cell.className = 'bar-cell' + (hasNotes ? '' : ' chord-inside') + (selectedBarIds[bar.id] ? ' selected' : '');
     cell.dataset.sectionId = sec.id;
     cell.dataset.barId = bar.id;
     cell.dataset.action = 'select-bar';
     var layout = barStartLayout(bar);
-    var chordLeftPx = Math.round(layout.noteStart * 100 / 260);
-    var chord1Style = ' style="left:' + chordLeftPx + '%"';
-    var chord2Left = Math.max(52, chordLeftPx + (100 - chordLeftPx) / 2);
-    var chord2Style = ' style="left:' + chord2Left + '%"';
+    var chordLeftPct = Math.round(layout.noteStart * 100 / 260);
+    var chordsHtml = '';
+
+    if(hasRhythm){
+      // One chord input per rhythmic note, aligned with the note position
+      var positions = notePositions(bar);
+      bar.notes.forEach(function(note, ni){
+        if(!note.rhythmOnly) return;
+        if(note.chord === undefined) note.chord = '';
+        var xPct = Math.max(0, Math.round(positions[ni] * 100 / 260) - 3);
+        chordsHtml += '<input class="chord-input" data-action="edit-note-chord" data-note-idx="' + ni + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="left:' + xPct + '%;width:auto;right:auto;text-align:left;padding:0 2px" value="' + escapeHtml(note.chord || '') + '" placeholder="" />';
+      });
+    } else {
+      var nBlocks = chordBlockCount(bar);
+      while(bar.chords.length < nBlocks) bar.chords.push('');
+      var availPct = 100 - chordLeftPct;
+      for(var ci=0; ci<nBlocks; ci++){
+        var leftPct = chordLeftPct + (availPct * ci / nBlocks);
+        var rightPct = 100 - chordLeftPct - (availPct * (ci+1) / nBlocks);
+        chordsHtml += '<input class="chord-input" data-action="edit-chord" data-chord-idx="' + ci + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="left:' + leftPct + '%;right:auto" value="' + escapeHtml(bar.chords[ci] || '') + '" placeholder="" />';
+      }
+    }
+
+    var voltaHtml = bar.volta
+      ? '<input class="volta-input" data-action="edit-volta" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="' + escapeHtml(bar.volta) + '" placeholder="1." />'
+      : '';
     var markHtml = bar.mark
       ? '<input class="section-mark" data-action="edit-mark" maxlength="2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="' + escapeHtml(bar.mark) + '" />'
       : '';
     var html =
-      markHtml +
-      '<input class="chord-input chord-input-1" data-action="edit-chord" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"' + chord1Style + ' value="' + escapeHtml(bar.chord) + '" placeholder="" />' +
-      '<input class="chord-input chord-input-2" data-action="edit-chord2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"' + chord2Style + ' value="' + escapeHtml(bar.chord2 || '') + '" placeholder="" />' +
-      buildStaffSVG(bar, isFirst, isLast, isGroupEnd, sec.id);
+      voltaHtml + markHtml + chordsHtml +
+      buildStaffSVG(bar, isFirst, isLast, isGroupEnd, sec.id, prevBar, nextBar);
     cell.innerHTML = html;
     return cell;
   }
 
-  function buildStaffSVG(bar, isFirst, isLast, isGroupEnd, sectionId){
+  function buildStaffSVG(bar, isFirst, isLast, isGroupEnd, sectionId, prevBar, nextBar){
     var width = 260, halfGap = 3.6, baseY = 72;
     // Compact sizing: targets ~19mm per staff row (chord + staff), so that
     // 14 rows fit the usable height of an A4 page by default.
@@ -1254,10 +1437,15 @@
       var stemDown = grp ? grp.stemDown : (note.step >= 6);
       var hollow = (note.dur==='ronde' || note.dur==='blanche');
 
-      if(note.step<=0 || note.step>=12){
-        svg += '<line x1="' + (x-6.5) + '" y1="' + y + '" x2="' + (x+6.5) + '" y2="' + y + '" class="ledger" />';
+      if(!note.rhythmOnly){
+        if(note.step<=0 || note.step>=12){
+          svg += '<line x1="' + (x-6.5) + '" y1="' + y + '" x2="' + (x+6.5) + '" y2="' + y + '" class="ledger" />';
+        }
+        svg += '<ellipse cx="' + x + '" cy="' + y + '" rx="4.3" ry="3.2" transform="rotate(-18 ' + x + ' ' + y + ')" class="notehead ' + (hollow?'hollow':'filled') + '" />';
+      } else {
+        svg += '<line x1="' + (x-3.5) + '" y1="' + (y-3.5) + '" x2="' + (x+3.5) + '" y2="' + (y+3.5) + '" class="rhythm-x" />';
+        svg += '<line x1="' + (x+3.5) + '" y1="' + (y-3.5) + '" x2="' + (x-3.5) + '" y2="' + (y+3.5) + '" class="rhythm-x" />';
       }
-      svg += '<ellipse cx="' + x + '" cy="' + y + '" rx="4.3" ry="3.2" transform="rotate(-18 ' + x + ' ' + y + ')" class="notehead ' + (hollow?'hollow':'filled') + '" />';
       if(note.dur!=='ronde'){
         var stemX = stemDown ? x-4.1 : x+4.1;
         var stemY2 = grp ? grp.beamY : (stemDown ? y+22 : y-22);
@@ -1272,8 +1460,10 @@
           });
         }
       }
-      if(note.acc===1) svg += '<text x="' + (x-18) + '" y="' + (y+3.6) + '" class="acc-sym">\u266F</text>';
-      if(note.acc===-1) svg += '<text x="' + (x-18) + '" y="' + (y+3.6) + '" class="acc-sym">\u266D</text>';
+      if(!note.rhythmOnly){
+        if(note.acc===1) svg += '<text x="' + (x-18) + '" y="' + (y+3.6) + '" class="acc-sym">\u266F</text>';
+        if(note.acc===-1) svg += '<text x="' + (x-18) + '" y="' + (y+3.6) + '" class="acc-sym">\u266D</text>';
+      }
       if(note.dotted){
         var dotY = (note.step % 2 === 0) ? y-3 : y;
         svg += '<circle cx="' + (x+8) + '" cy="' + dotY + '" r="1.4" class="aug-dot" />';
@@ -1321,6 +1511,75 @@
       svg += '<text x="' + ((tx1+tx2)/2) + '" y="' + (ty-1) + '" text-anchor="middle" class="triplet-num">3</text>';
     });
 
+    // Draw musical symbols (D.S., D.C., Segno, Coda, Fermata)
+    if(bar.symbol && SYMBOLS[bar.symbol]){
+      var symX = width - 16;
+      var symY = baseY + 2*halfGap;
+      if(bar.symbol === 'ds' || bar.symbol === 'dc'){
+        svg += '<text x="' + (symX+8) + '" y="' + symY + '" text-anchor="end" class="music-symbol-text">' + SYMBOLS[bar.symbol].render + '</text>';
+      } else if(bar.symbol === 'segno'){
+        var sy = symY - 12;
+        svg += '<line x1="' + (symX+6) + '" y1="' + sy + '" x2="' + (symX+6) + '" y2="' + (sy+16) + '" stroke="var(--ink)" stroke-width="1"/>';
+        svg += '<line x1="' + (symX) + '" y1="' + (sy+8) + '" x2="' + (symX+12) + '" y2="' + (sy+8) + '" stroke="var(--ink)" stroke-width="1"/>';
+        svg += '<path d="M ' + (symX+3) + ' ' + (sy+4) + ' Q ' + (symX+3) + ' ' + (sy+1) + ' ' + (symX+6) + ' ' + (sy+1) + ' Q ' + (symX+9) + ' ' + (sy+1) + ' ' + (symX+9) + ' ' + (sy+4) + ' Q ' + (symX+9) + ' ' + (sy+7) + ' ' + (symX+6) + ' ' + (sy+8) + ' Q ' + (symX+3) + ' ' + (sy+9) + ' ' + (symX+3) + ' ' + (sy+12) + ' Q ' + (symX+3) + ' ' + (sy+15) + ' ' + (symX+6) + ' ' + (sy+15) + ' Q ' + (symX+9) + ' ' + (sy+15) + ' ' + (symX+9) + ' ' + (sy+12) + '" fill="none" stroke="var(--ink)" stroke-width="1"/>';
+        svg += '<circle cx="' + (symX+4) + '" cy="' + (sy+5.5) + '" r="1" fill="var(--ink)"/>';
+        svg += '<circle cx="' + (symX+8) + '" cy="' + (sy+10.5) + '" r="1" fill="var(--ink)"/>';
+      } else if(bar.symbol === 'coda'){
+        var cy = symY - 6;
+        svg += '<circle cx="' + (symX+6) + '" cy="' + cy + '" r="5" fill="none" stroke="var(--ink)" stroke-width="1"/>';
+        svg += '<line x1="' + (symX+6) + '" y1="' + (cy-7) + '" x2="' + (symX+6) + '" y2="' + (cy+7) + '" stroke="var(--ink)" stroke-width="1"/>';
+        svg += '<line x1="' + (symX-1) + '" y1="' + cy + '" x2="' + (symX+13) + '" y2="' + cy + '" stroke="var(--ink)" stroke-width="1"/>';
+      } else if(bar.symbol === 'alcoda'){
+        var acy = baseY - 12*halfGap;
+        svg += '<text x="' + (symX-4) + '" y="' + (acy+8) + '" text-anchor="end" class="music-symbol-text">Al</text>';
+        svg += '<circle cx="' + (symX+2) + '" cy="' + (acy+2) + '" r="4" fill="none" stroke="var(--ink)" stroke-width="0.9"/>';
+        svg += '<line x1="' + (symX+2) + '" y1="' + (acy-4) + '" x2="' + (symX+2) + '" y2="' + (acy+8) + '" stroke="var(--ink)" stroke-width="0.9"/>';
+        svg += '<line x1="' + (symX-4) + '" y1="' + (acy+2) + '" x2="' + (symX+8) + '" y2="' + (acy+2) + '" stroke="var(--ink)" stroke-width="0.9"/>';
+      }
+    }
+
+    // Draw volta bracket
+    if(bar.volta){
+      var vY = baseY - 13*halfGap;
+      svg += '<line x1="0" y1="' + vY + '" x2="' + width + '" y2="' + vY + '" stroke="var(--ink)" stroke-width="1.2"/>';
+      svg += '<line x1="0" y1="' + vY + '" x2="0" y2="' + (vY+6) + '" stroke="var(--ink)" stroke-width="1.2"/>';
+    }
+
+    // Draw fermata above staff at chosen beat
+    if(bar.fermataAt !== null && bar.fermataAt !== undefined){
+      var nBlk = chordBlockCount(bar);
+      var fLeftM = barLeftMargin(bar), fRightM = 10;
+      var fAreaW = width - fLeftM - fRightM;
+      var fX = fLeftM + (bar.fermataAt + 0.5) * fAreaW / nBlk;
+      var fY = baseY - 12*halfGap;
+      svg += '<path d="M ' + (fX-7) + ' ' + (fY+10) + ' Q ' + (fX-7) + ' ' + (fY) + ' ' + fX + ' ' + (fY-2) + ' Q ' + (fX+7) + ' ' + (fY) + ' ' + (fX+7) + ' ' + (fY+10) + '" fill="none" stroke="var(--ink)" stroke-width="1.2"/>';
+      svg += '<circle cx="' + fX + '" cy="' + (fY+7) + '" r="1.8" fill="var(--ink)"/>';
+    }
+
+    // Draw ties
+    for(var ti=0; ti<notes.length; ti++){
+      if(notes[ti].tie && !notes[ti].isRest){
+        var nx1 = noteX(ti);
+        var ny = baseY - notes[ti].step*halfGap;
+        var below = notes[ti].step < 6;
+        var cy = below ? ny + 8 : ny - 8;
+        var cpy = below ? cy + 6 : cy - 6;
+        if(ti < notes.length - 1){
+          // Within-measure tie
+          var nx2 = noteX(ti+1);
+          svg += '<path d="M ' + nx1 + ' ' + cy + ' Q ' + ((nx1+nx2)/2) + ' ' + cpy + ' ' + nx2 + ' ' + cy + '" class="tie-curve" />';
+        } else if(nextBar && nextBar.notes && nextBar.notes.length > 0 && !nextBar.notes[0].isRest){
+          // Cross-measure tie: single arc extending into next measure via overflow:visible
+          var nextLeftM = barLeftMargin(nextBar);
+          var nextCap = measureCapacity(nextBar);
+          var nextFirstBeats = noteBeats(nextBar.notes[0]);
+          var nextMidFrac = (nextFirstBeats / 2) / (nextCap || 1);
+          var nextNoteAreaW = width - nextLeftM - 10;
+          var nx2 = width + nextLeftM + nextMidFrac * nextNoteAreaW;
+          svg += '<path d="M ' + nx1 + ' ' + cy + ' Q ' + ((nx1+nx2)/2) + ' ' + cpy + ' ' + nx2 + ' ' + cy + '" class="tie-curve" />';
+        }
+      }
+    }
     svg += '</svg>';
     return svg;
   }
@@ -1397,8 +1656,8 @@
         playTone(noteFreq(nte.step, nte.acc), t, dur*0.92, ctx);
         t += dur;
       });
-    } else if(bar.chord){
-      var freqs = chordFreqs(bar.chord);
+    } else if(bar.chords && bar.chords[0]){
+      var freqs = chordFreqs(bar.chords[0]);
       if(freqs){
         var dur2 = beatsPerBar()*(60/song.tempo);
         freqs.forEach(function(f,i){ playTone(f, now+i*0.02, dur2*0.9, ctx, 0.13); });
@@ -1419,8 +1678,8 @@
             playTone(noteFreq(nte.step, nte.acc), nt, dur*0.92, ctx);
             nt += dur;
           });
-        } else if(bar.chord){
-          var freqs = chordFreqs(bar.chord);
+        } else if(bar.chords && bar.chords[0]){
+          var freqs = chordFreqs(bar.chords[0]);
           if(freqs){ freqs.forEach(function(f,i){ playTone(f, t+i*0.02, barDur*0.9, ctx, 0.13); }); }
         }
         t += barDur;
@@ -1540,12 +1799,14 @@
       song.sections.forEach(function(sec){
         sec.bars.forEach(function(bar){
           if(selectedBarIds[bar.id]){
-            bar.chord = '';
-            bar.chord2 = '';
+            bar.chords = bar.chords.map(function(){ return ''; });
             bar.clef = null;
             bar.specialLeft = null;
             bar.specialRight = null;
             bar.mark = null;
+            bar.symbol = null;
+            bar.fermataAt = null;
+            bar.volta = null;
             bar.repeatSim = false;
             bar.notes = [];
           }
@@ -1586,6 +1847,18 @@
     'toggle-triplet': function(){
       activeTriplet = !activeTriplet;
       var applied = applyToSelectedNotes(function(n){ n.triplet = !n.triplet; });
+      renderToolPalette();
+      if(applied){ render(); commitHistory(); }
+    },
+    'toggle-tie': function(){
+      activeTie = !activeTie;
+      var applied = applyToSelectedNotes(function(n){ n.tie = !n.tie; });
+      renderToolPalette();
+      if(applied){ render(); commitHistory(); }
+    },
+    'toggle-rhythm': function(){
+      activeRhythm = !activeRhythm;
+      var applied = applyToSelectedNotes(function(n){ n.rhythmOnly = !n.rhythmOnly; });
       renderToolPalette();
       if(applied){ render(); commitHistory(); }
     },
@@ -1700,6 +1973,51 @@
       render();
       renderToolPalette();
     },
+    'apply-volta': function(){
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar){
+          if(!selectedBarIds[bar.id]) return;
+          if(bar.volta){
+            bar.volta = null;
+          } else {
+            bar.volta = '1.';
+          }
+        });
+      });
+      selectedBarIds = {};
+      selectedNoteKeys = {};
+      render();
+      renderToolPalette();
+    },
+    'apply-fermata': function(){
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar){
+          if(!selectedBarIds[bar.id]) return;
+          var nBlk = chordBlockCount(bar);
+          if(bar.fermataAt === null || bar.fermataAt === undefined){
+            bar.fermataAt = 0;
+          } else if(bar.fermataAt < nBlk - 1){
+            bar.fermataAt++;
+          } else {
+            bar.fermataAt = null;
+          }
+        });
+      });
+      render();
+      renderToolPalette();
+    },
+    'apply-symbol': function(el){
+      var sym = el.dataset.symbol;
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar){
+          if(selectedBarIds[bar.id]){ bar.symbol = (bar.symbol === sym) ? null : sym; }
+        });
+      });
+      selectedBarIds = {};
+      selectedNoteKeys = {};
+      render();
+      renderToolPalette();
+    },
     'apply-repeat-sim': function(){
       song.sections.forEach(function(sec){
         sec.bars.forEach(function(bar){
@@ -1746,10 +2064,11 @@
     },
     'export-json': function(){ exportJSON(); },
     'import-json': function(){ document.getElementById('importFile').click(); },
-    'print': function(){ window.print(); }
+    'print': function(){ window.print(); },
+    'show-help': function(){ document.getElementById('helpModal').style.display = 'block'; }
   };
 
-  var MUTATING_ACTIONS = ['add-section','del-section-sel','bars-add','bars-insert','bars-duplicate','bars-delete','bars-remove','apply-clef','apply-mark','staff-click'];
+  var MUTATING_ACTIONS = ['add-section','del-section-sel','bars-add','bars-insert','bars-duplicate','bars-delete','bars-remove','apply-clef','apply-mark','apply-symbol','apply-fermata','apply-volta','apply-barline','apply-keysig','apply-timesig','apply-repeat-sim','staff-click','toggle-dot','toggle-triplet','toggle-tie','toggle-rhythm','toggle-rest','notes-delete','set-input-mode'];
   var suppressNextClick = false;
 
   document.addEventListener('keydown', function(e){
@@ -1948,9 +2267,9 @@
         return;
       }
     }
+    if(e.target.closest('.chord-input, .volta-input')) return;
     if(e.target.closest('.note-g')){ startNoteDrag(e.target, e.clientX, e.clientY); return; }
     if(e.target.closest('.annotation-handle')){ startAnnDrag(e.target, e.clientX, e.clientY); return; }
-    if(inputMode === 'chord' && !e.metaKey) return;
     startBarDrag(e.target, e.clientX, e.clientY);
   });
   document.addEventListener('mousemove', function(e){
@@ -1966,6 +2285,7 @@
 
   document.addEventListener('touchstart', function(e){
     if(activeTextTool) return;
+    if(e.target.closest('.chord-input, .volta-input')) return;
     var t = e.touches[0];
     if(e.target.closest('.note-g')){
       startNoteDrag(e.target, t.clientX, t.clientY);
@@ -2003,7 +2323,7 @@
   var barDrag = null;
 
   function startBarDrag(target, clientX, clientY){
-    if(target.closest('.chord-input, svg.staff-svg')) return;
+    if(target.closest('.chord-input, .volta-input, svg.staff-svg')) return;
     var cell = target.closest('.bar-cell');
     if(!cell) return;
     var barId = cell.dataset.barId;
@@ -2071,6 +2391,7 @@
       var cell = actionEl.closest('.bar-cell');
       var res = findBar(cell.dataset.sectionId, cell.dataset.barId);
       if(res.bar){
+        var idx = parseInt(actionEl.dataset.chordIdx, 10) || 0;
         var val = actionEl.value;
         if(val.length && /[a-g]/.test(val[0])){
           var pos = actionEl.selectionStart;
@@ -2078,22 +2399,34 @@
           actionEl.value = val;
           try{ actionEl.setSelectionRange(pos, pos); }catch(err){}
         }
-        res.bar.chord = val;
+        val = chordSubstitutions(val, actionEl);
+        while(res.bar.chords.length <= idx) res.bar.chords.push('');
+        res.bar.chords[idx] = val;
         saveSong();
         scheduleHistoryCommit();
       }
-    } else if(action==='edit-chord2'){
-      var cellB = actionEl.closest('.bar-cell');
-      var resB = findBar(cellB.dataset.sectionId, cellB.dataset.barId);
-      if(resB.bar){
-        var valB = actionEl.value;
-        if(valB.length && /[a-g]/.test(valB[0])){
-          var posB = actionEl.selectionStart;
-          valB = valB[0].toUpperCase() + valB.slice(1);
-          actionEl.value = valB;
-          try{ actionEl.setSelectionRange(posB, posB); }catch(err){}
+    } else if(action==='edit-note-chord'){
+      var cellN = actionEl.closest('.bar-cell');
+      var resN = findBar(cellN.dataset.sectionId, cellN.dataset.barId);
+      if(resN.bar){
+        var ni = parseInt(actionEl.dataset.noteIdx, 10) || 0;
+        var valN = actionEl.value;
+        if(valN.length && /[a-g]/.test(valN[0])){
+          var posN = actionEl.selectionStart;
+          valN = valN[0].toUpperCase() + valN.slice(1);
+          actionEl.value = valN;
+          try{ actionEl.setSelectionRange(posN, posN); }catch(err){}
         }
-        resB.bar.chord2 = valB;
+        valN = chordSubstitutions(valN, actionEl);
+        if(resN.bar.notes[ni]) resN.bar.notes[ni].chord = valN;
+        saveSong();
+        scheduleHistoryCommit();
+      }
+    } else if(action==='edit-volta'){
+      var cellV = actionEl.closest('.bar-cell');
+      var resV = findBar(cellV.dataset.sectionId, cellV.dataset.barId);
+      if(resV.bar){
+        resV.bar.volta = actionEl.value || null;
         saveSong();
         scheduleHistoryCommit();
       }
@@ -2308,6 +2641,14 @@
     }).join('');
     var selCount = Object.keys(selectedBarIds).length;
     var noteSelCount = Object.keys(selectedNoteKeys).length;
+    var hasFermata = false;
+    if(selCount > 0){
+      song.sections.forEach(function(sec){
+        sec.bars.forEach(function(bar){
+          if(selectedBarIds[bar.id] && bar.fermataAt !== null && bar.fermataAt !== undefined) hasFermata = true;
+        });
+      });
+    }
     var barToolDefs = [['bars-add','+','Ajouter une mesure (\u00e0 la fin de la section s\u00e9lectionn\u00e9e)'], ['bars-insert','\u21B3','Ins\u00e9rer une mesure avant la s\u00e9lection'], ['bars-duplicate','D','Dupliquer la/les mesure(s) s\u00e9lectionn\u00e9e(s)'], ['bars-delete','\u2715','Vider le contenu de la s\u00e9lection (accord, notes, cl\u00e9, barre) sans retirer la mesure'], ['bars-remove','Retirer','Retirer d\u00e9finitivement la/les mesure(s) s\u00e9lectionn\u00e9e(s), avec son contenu'], ['bars-deselect','\u2205','Tout d\u00e9s\u00e9lectionner']];
     var barToolBtns = barToolDefs.map(function(t){
       var cls = 'tool-btn' + (t[0]==='bars-duplicate' ? ' eraser-btn' : '');
@@ -2321,32 +2662,43 @@
     barlineBtns += '<button class="tool-btn eraser-btn' + (activeBarlineEraser?' active':'') + '" data-action="toggle-barline-eraser" title="Gomme : clique sur la port\u00e9e d\'une mesure pour retirer sa barre sp\u00e9ciale directement">\u2334</button>';
     document.getElementById('toolPalette').innerHTML =
       '<div class="tool-row">' +
-        '<label>Saisie</label><div class="tool-group">' +
+        '<div class="tool-section"><label>Saisie</label><div class="tool-group">' +
           '<button class="tool-btn mode-btn' + (inputMode==='chord'?' active':'') + '" data-action="set-input-mode" data-mode="chord" title="Cliquer sur la port\u00e9e n\'ajoute pas de note ; seul le champ accord est cliquable">Accord</button>' +
           '<button class="tool-btn mode-btn' + (inputMode==='note'?' active':'') + '" data-action="set-input-mode" data-mode="note" title="Cliquer sur la port\u00e9e ajoute une note ; le champ accord n\'est pas cliquable">Note</button>' +
-        '</div>' +
-        '<label>Mesure' + (selCount ? ' (' + selCount + ')' : '') + '</label><div class="tool-group">' + barToolBtns + '</div>' +
-        '<label>Rep\u00e8re</label><div class="tool-group">' +
+        '</div></div>' +
+        '<div class="tool-section"><label>Mesure' + (selCount ? ' (' + selCount + ')' : '') + '</label><div class="tool-group">' + barToolBtns + '</div></div>' +
+        '<div class="tool-section"><label>Rep\u00e8re</label><div class="tool-group">' +
           '<button class="tool-btn eraser-btn" data-action="apply-mark" title="Ajouter/retirer un rep\u00e8re de section (lettre) en haut \u00e0 gauche de la s\u00e9lection"><svg viewBox="0 0 16 16" width="14" height="14" class="dur-icon"><rect x="1" y="1" width="14" height="14" rx="1.5" class="mark-icon-box" /><text x="8" y="11.5" text-anchor="middle" class="mark-icon-text">A</text></svg></button>' +
-        '</div>' +
-        '<label>Cl\u00e9</label><div class="tool-group">' + clefBtns + '</div>' +
-        '<label class="tempo-show-label"><input type="checkbox" class="show-clef-cb"' + (song.showClef?' checked':'') + ' /> Cl\u00e9</label>' +
-        '<label>Barre</label><div class="tool-group">' + barlineBtns + '</div>' +
+        '</div></div>' +
+        '<div class="tool-section"><label>Cl\u00e9</label><div class="tool-group">' + clefBtns + '</div>' +
+        '<label class="tempo-show-label"><input type="checkbox" class="show-clef-cb"' + (song.showClef?' checked':'') + ' /> Cl\u00e9</label></div>' +
+        '<div class="tool-section"><label>Barre</label><div class="tool-group">' + barlineBtns + '</div></div>' +
+        '<div class="tool-section"><label>Symbole</label><div class="tool-group">' +
+          '<button class="tool-btn" data-action="apply-symbol" data-symbol="ds" title="Dal Segno">D.S.</button>' +
+          '<button class="tool-btn" data-action="apply-symbol" data-symbol="dc" title="Da Capo">D.C.</button>' +
+          '<button class="tool-btn" data-action="apply-symbol" data-symbol="segno" title="Segno"><svg viewBox="0 0 16 18" width="14" height="16"><line x1="8" y1="1" x2="8" y2="17" stroke="currentColor" stroke-width="1.2"/><line x1="2" y1="9" x2="14" y2="9" stroke="currentColor" stroke-width="1.2"/><path d="M 4 5 Q 4 2 8 2 Q 12 2 12 5 Q 12 8 8 9 Q 4 10 4 13 Q 4 16 8 16 Q 12 16 12 13" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="5" cy="6.5" r="1.2" fill="currentColor"/><circle cx="11" cy="11.5" r="1.2" fill="currentColor"/></svg></button>' +
+          '<button class="tool-btn" data-action="apply-symbol" data-symbol="coda" title="Coda"><svg viewBox="0 0 16 18" width="14" height="16"><circle cx="8" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="1.3"/><line x1="8" y1="2" x2="8" y2="16" stroke="currentColor" stroke-width="1.2"/><line x1="1" y1="9" x2="15" y2="9" stroke="currentColor" stroke-width="1.2"/></svg></button>' +
+          '<button class="tool-btn" data-action="apply-symbol" data-symbol="alcoda" title="Al Coda">Al <svg viewBox="0 0 16 18" width="10" height="12" style="vertical-align:middle"><circle cx="8" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="1.3"/><line x1="8" y1="2" x2="8" y2="16" stroke="currentColor" stroke-width="1.2"/><line x1="1" y1="9" x2="15" y2="9" stroke="currentColor" stroke-width="1.2"/></svg></button>' +
+          '<button class="tool-btn" data-action="apply-volta" title="Bo\u00eete de reprise (volta)"><svg viewBox="0 0 18 14" width="16" height="12"><line x1="1" y1="2" x2="17" y2="2" stroke="currentColor" stroke-width="1.3"/><line x1="1" y1="2" x2="1" y2="8" stroke="currentColor" stroke-width="1.3"/><text x="4" y="11" font-size="8" font-weight="700" fill="currentColor">1.</text></svg></button>' +
+          '<button class="tool-btn' + (hasFermata?' active':'') + '" data-action="apply-fermata" title="Point d\'orgue : chaque clic d\u00e9place sur le temps suivant"><svg viewBox="0 0 16 14" width="14" height="12"><path d="M 2 13 Q 2 3 8 1 Q 14 3 14 13" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="10" r="1.8" fill="currentColor"/></svg></button>' +
+        '</div></div>' +
       '</div>' +
       '<div class="tool-row">' +
-        '<label>Note' + (noteSelCount ? ' (' + noteSelCount + ')' : '') + '</label><div class="tool-group">' + durBtns + '</div><div class="tool-group">' + accBtns + '</div>' +
+        '<div class="tool-section"><label>Note' + (noteSelCount ? ' (' + noteSelCount + ')' : '') + '</label><div class="tool-group">' + durBtns + '</div><div class="tool-group">' + accBtns + '</div>' +
         '<div class="tool-group">' +
           '<button class="tool-btn' + (activeDot?' active':'') + '" data-action="toggle-dot" title="Point d\'augmentation">\u2022</button>' +
           '<button class="tool-btn' + (activeTriplet?' active':'') + '" data-action="toggle-triplet" title="Triolet : groupe les notes/silences suivants par 3 avec un chiffre 3">3</button>' +
+          '<button class="tool-btn' + (activeTie?' active':'') + '" data-action="toggle-tie" title="Liaison de tenue : s\u00e9lectionner une note puis cliquer pour la lier \u00e0 la suivante">\u2040</button>' +
+          '<button class="tool-btn' + (activeRhythm?' active':'') + '" data-action="toggle-rhythm" title="Rythme seul : t\u00eate en croix (mise en place)"><svg viewBox="0 0 14 20" width="12" height="18"><line x1="9" y1="15" x2="9" y2="3" stroke="currentColor" stroke-width="1.3"/><line x1="4" y1="12" x2="10" y2="18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="10" y1="12" x2="4" y2="18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>' +
           '<button class="tool-btn' + (activeRest?' active':'') + '" data-action="toggle-rest" title="Silence : clique sur la port\u00e9e pour ins\u00e9rer un silence de la dur\u00e9e choisie au lieu d\'une note">Silence</button>' +
         '</div>' +
         '<div class="tool-group">' +
           '<button class="tool-btn" data-action="notes-delete" title="Supprimer les notes s\u00e9lectionn\u00e9es">\u2715</button>' +
           '<button class="tool-btn eraser-btn' + (activeEraser?' active':'') + '" data-action="toggle-eraser" title="Gomme : clique sur une note pour la supprimer directement">\u2334</button>' +
-        '</div>' +
-        '<label>Texte</label><div class="tool-group">' +
+        '</div></div>' +
+        '<div class="tool-section"><label>Texte</label><div class="tool-group">' +
           '<button class="tool-btn' + (activeTextTool?' active':'') + '" data-action="toggle-text-tool" title="Cliquer n\'importe o\u00f9 sur la partition pour ins\u00e9rer du texte">T+</button>' +
-        '</div>' +
+        '</div></div>' +
       '</div>';
   }
 
