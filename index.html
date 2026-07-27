@@ -449,14 +449,18 @@
     .toolbar select, .toolbar input[type=number]{ font-size:11px; padding:3px 4px; }
     .btn{ font-size:10px; padding:4px 7px; }
     #songTitle{ font-size:16px; min-width:100px; }
-    .page-wrap{ padding:8px 4px 60px; }
-    .sheet-page{ padding:16px 8px 24px; }
+    .page-wrap{ padding:0; }
+    .sheet-page{ padding:10px 4px 20px; max-width:100%; border-radius:0; box-shadow:none; }
     .bar-cell{ flex:0 0 50%; min-width:0; padding:14px 0 3px; }
     .chord-input{ font-size:12px; }
     .tool-btn{ min-width:22px; min-height:22px; font-size:11px; padding:2px 4px; }
     .tool-row{ gap:4px; }
     .tool-section{ padding-right:4px; margin-right:1px; }
     #toolPalette{ gap:4px; }
+  }
+  @media (max-width:768px) and (min-width:481px){
+    .page-wrap{ padding:8px; }
+    .sheet-page{ padding:20px 12px 30px; max-width:100%; border-radius:0; box-shadow:none; }
   }
 
   /* ---------- Print ---------- */
